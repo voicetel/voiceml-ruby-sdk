@@ -10,13 +10,9 @@ module VoiceML
   #   - List pages carry a `meta` envelope (URLs + page/page_size + key) instead of
   #     the flat Twilio2010 `next_page_uri` shape.
   #
-  # Six resources implemented:
-  #   - ByocTrunk (BY...)            — bring-your-own-carrier trunk
-  #   - ConnectionPolicy (NY...)     — origination policy
-  #   - ConnectionPolicyTarget (NE...)
-  #   - Settings                     — DialingPermissions inheritance
-  #   - SourceIpMapping (IB...)      — bind IpRecord -> SipDomain
-  #   - IpRecord (IL...)             — standalone allowed source IP
+  # Includes BYOC trunks, connection policies and targets, source-IP mappings,
+  # IP records, DialingPermissions settings, countries, high-risk prefixes and
+  # bulk country updates.
 
   # VoiceV1IpRecord — `IL...`.
   class VoiceV1IpRecord
@@ -158,5 +154,69 @@ module VoiceML
       ATTRIBUTES.each { |f| instance_variable_set("@#{f}", attrs.key?(f) ? attrs[f] : attrs[f.to_sym]) }
     end
     def self.from_hash(h); h.nil? ? nil : new(h); end
+  end
+
+  # Result of a bulk dialing-permission country update.
+  class VoiceV1DialingPermissionsCountryBulkUpdate
+    include RawAttributes
+    ATTRIBUTES = %w[update_count update_request].freeze
+    attr_reader(*ATTRIBUTES.map(&:to_sym))
+    def initialize(attrs = {})
+      @raw_attributes = attrs
+      ATTRIBUTES.each { |f| instance_variable_set("@#{f}", attrs.key?(f) ? attrs[f] : attrs[f.to_sym]) }
+    end
+    def self.from_hash(h); h.nil? ? nil : new(h); end
+  end
+
+  # A country's dialing-permission settings.
+  class VoiceV1DialingPermissionsCountry
+    include RawAttributes
+    ATTRIBUTES = %w[
+      continent country_codes high_risk_special_numbers_enabled
+      high_risk_tollfraud_numbers_enabled iso_code links
+      low_risk_numbers_enabled name url
+    ].freeze
+    attr_reader(*ATTRIBUTES.map(&:to_sym))
+    def initialize(attrs = {})
+      @raw_attributes = attrs
+      ATTRIBUTES.each { |f| instance_variable_set("@#{f}", attrs.key?(f) ? attrs[f] : attrs[f.to_sym]) }
+    end
+    def self.from_hash(h); h.nil? ? nil : new(h); end
+  end
+
+  class VoiceV1DialingPermissionsCountryList
+    include RawAttributes
+    include V1Pageable
+    attr_reader :content
+    def initialize(hash = {})
+      @raw_attributes = hash
+      assign_meta_fields(hash)
+      @content = (hash['content'] || []).map { |h| VoiceV1DialingPermissionsCountry.from_hash(h) }
+    end
+    def self.from_hash(h); new(h || {}); end
+  end
+
+  # One high-risk special prefix for a country.
+  class VoiceV1DialingPermissionsHrsPrefix
+    include RawAttributes
+    ATTRIBUTES = %w[prefix].freeze
+    attr_reader(*ATTRIBUTES.map(&:to_sym))
+    def initialize(attrs = {})
+      @raw_attributes = attrs
+      ATTRIBUTES.each { |f| instance_variable_set("@#{f}", attrs.key?(f) ? attrs[f] : attrs[f.to_sym]) }
+    end
+    def self.from_hash(h); h.nil? ? nil : new(h); end
+  end
+
+  class VoiceV1DialingPermissionsHrsPrefixList
+    include RawAttributes
+    include V1Pageable
+    attr_reader :content
+    def initialize(hash = {})
+      @raw_attributes = hash
+      assign_meta_fields(hash)
+      @content = (hash['content'] || []).map { |h| VoiceV1DialingPermissionsHrsPrefix.from_hash(h) }
+    end
+    def self.from_hash(h); new(h || {}); end
   end
 end

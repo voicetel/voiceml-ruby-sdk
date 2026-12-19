@@ -12,7 +12,7 @@ module VoiceML
   class CallPayment
     include RawAttributes
     ATTRIBUTES = %w[
-      sid account_sid call_sid api_version
+      sid account_sid call_sid
       date_created date_updated uri
     ].freeze
 

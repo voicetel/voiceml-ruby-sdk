@@ -21,7 +21,7 @@ module VoiceML
       voice_url voice_method voice_fallback_url voice_fallback_method
       voice_status_callback_url voice_status_callback_method
       sip_registration emergency_calling_enabled secure
-      byoc_trunk_sid emergency_caller_sid
+      byoc_trunk_sid emergency_caller_sid transfer_caller_id transfer_mode
       date_created date_updated uri subresource_uris
     ].freeze
     attr_reader(*ATTRIBUTES.map(&:to_sym))
@@ -208,5 +208,17 @@ module VoiceML
       @contents = (hash['contents'] || []).map { |h| SipDomainMapping.from_hash(h) }
     end
     def self.from_hash(hash); new(hash || {}); end
+  end
+
+  # Recording defaults for one SIP Domain.
+  class SipDomainRecording
+    include RawAttributes
+    ATTRIBUTES = %w[mode trim].freeze
+    attr_reader(*ATTRIBUTES.map(&:to_sym))
+    def initialize(attrs = {})
+      @raw_attributes = attrs
+      ATTRIBUTES.each { |f| instance_variable_set("@#{f}", attrs.key?(f) ? attrs[f] : attrs[f.to_sym]) }
+    end
+    def self.from_hash(hash); hash.nil? ? nil : new(hash); end
   end
 end

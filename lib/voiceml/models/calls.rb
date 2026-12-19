@@ -11,7 +11,7 @@ module VoiceML
       sid account_sid api_version to to_formatted from from_formatted
       parent_call_sid caller_name forwarded_from status direction
       answered_by start_time end_time duration price price_unit
-      phone_number_sid annotation group_sid queue_time trunk_sid
+      phone_number_sid annotation group_sid queue_time trunk_sid stir_verstat
       date_created date_updated uri subresource_uris
     ].freeze
 

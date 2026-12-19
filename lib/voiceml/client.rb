@@ -24,6 +24,7 @@ require_relative 'resources/exports'
 require_relative 'resources/usage_records'
 require_relative 'resources/transcriptions'
 require_relative 'resources/monitor_v1'
+require_relative 'resources/keys'
 
 module VoiceML
   # Synchronous client for the VoiceML REST API.
@@ -53,7 +54,7 @@ module VoiceML
                 :incoming_phone_numbers, :notifications, :diagnostics, :messages,
                 :sip, :routes_v2, :voice_v1, :conversations_v1, :assistants_v1,
                 :messaging_v1, :pricing, :accounts, :outgoing_caller_ids, :exports,
-                :usage_records, :transcriptions, :monitor_alerts
+                :usage_records, :transcriptions, :monitor_alerts, :keys
 
     # @param account_sid [String] Twilio-format AccountSid (`AC` + 32 hex).
     # @param api_key     [String, nil] per-tenant VoiceML API key. Pass either `api_key:` or
@@ -131,6 +132,7 @@ module VoiceML
       @usage_records          = UsageRecordsResource.new(@transport)
       @transcriptions         = TranscriptionsResource.new(@transport)
       @monitor_alerts         = MonitorAlertsResource.new(@transport)
+      @keys                   = KeysResource.new(@transport)
     end
 
     def account_sid
