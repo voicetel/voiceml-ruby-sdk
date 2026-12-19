@@ -8,10 +8,11 @@ require_relative '../models/siprec'
 require_relative '../models/transcriptions'
 require_relative '../models/diagnostics'
 require_relative '../models/payments'
+require_relative '../models/user_defined_messages'
 
 module VoiceML
   # Operations on `/Calls` and call-scoped sub-resources (Recordings, Streams, Siprec,
-  # Transcriptions, Notifications, Events, UserDefinedMessages).
+  # Transcriptions, Notifications, Events, UserDefinedMessages and their subscriptions).
   #
   # All methods accept idiomatic snake_case keyword arguments — they're translated to
   # Twilio's PascalCase wire names internally.
@@ -46,7 +47,9 @@ module VoiceML
       'Timeout'                               => :timeout,
       'TimeLimit'                             => :time_limit,
       'SendDigits'                            => :send_digits,
+      'CallerDisplayName'                     => :caller_display_name,
       'CallerId'                              => :caller_id,
+      'ClientNotificationUrl'                 => :client_notification_url,
       'CallReason'                            => :call_reason,
       'SipAuthUsername'                       => :sip_auth_username,
       'SipAuthPassword'                       => :sip_auth_password,
@@ -181,6 +184,17 @@ module VoiceML
       'StatusCallback' => :status_callback,
       'Capture'        => :capture,
       'Status'         => :status
+    }.freeze
+
+    USER_DEFINED_MESSAGE_FIELDS = {
+      'Content' => :content,
+      'IdempotencyKey' => :idempotency_key
+    }.freeze
+
+    USER_DEFINED_MESSAGE_SUBSCRIPTION_FIELDS = {
+      'Callback' => :callback,
+      'IdempotencyKey' => :idempotency_key,
+      'Method' => :method
     }.freeze
 
     # @return [VoiceML::CallList]
@@ -372,12 +386,32 @@ module VoiceML
       )
     end
 
-    # `POST /Calls/{sid}/UserDefinedMessages` — always raises `NotImplementedAPIError`.
-    # Mounted on the server only as a 501 stub. The SDK forwards the call so callers get a
-    # clean exception rather than discovering at runtime that the endpoint doesn't exist.
-    def send_user_defined_message(call_sid, payload = nil)
-      @transport.request(:post, path('Calls', call_sid, 'UserDefinedMessages'),
-                         form: payload)
+    # Send a user-defined message on an in-progress call.
+    # @return [VoiceML::UserDefinedMessage]
+    def send_user_defined_message(call_sid, content:, idempotency_key: nil)
+      UserDefinedMessage.from_hash(
+        @transport.request(:post, path('Calls', call_sid, 'UserDefinedMessages'),
+                           form: form_params(USER_DEFINED_MESSAGE_FIELDS,
+                                             { content: content, idempotency_key: idempotency_key }))
+      )
+    end
+
+    # Subscribe a webhook to user-defined messages on an in-progress call.
+    # @return [VoiceML::UserDefinedMessageSubscription]
+    def create_user_defined_message_subscription(call_sid, callback:, **kwargs)
+      UserDefinedMessageSubscription.from_hash(
+        @transport.request(:post, path('Calls', call_sid, 'UserDefinedMessageSubscriptions'),
+                           form: form_params(USER_DEFINED_MESSAGE_SUBSCRIPTION_FIELDS,
+                                             kwargs.merge(callback: callback)))
+      )
+    end
+
+    # Remove a user-defined-message subscription from a call.
+    # @return [nil]
+    def delete_user_defined_message_subscription(call_sid, subscription_sid)
+      @transport.request(:delete,
+                         path('Calls', call_sid, 'UserDefinedMessageSubscriptions', subscription_sid))
+      nil
     end
 
     # --- Payments (the REST companion to the `<Pay>` TwiML verb) ---
@@ -386,13 +420,15 @@ module VoiceML
     # CallPayment. Returns 403 when the tenant is not `pay_enabled` or has no
     # `stripe_secret_key` configured.
     #
-    # `idempotency_key:` is accepted and persisted for diagnostic visibility but
-    # replay-dedup is NOT enforced today.
+    # `idempotency_key:` and `status_callback:` are required. Repeating an
+    # idempotency key replays the original resource.
     #
     # @return [VoiceML::CallPayment]
-    def start_payment(call_sid, **kwargs)
+    def start_payment(call_sid, idempotency_key:, status_callback:, **kwargs)
       data = @transport.request(:post, path('Calls', call_sid, 'Payments'),
-                                form: form_params(START_PAYMENT_FIELDS, kwargs))
+                                form: form_params(START_PAYMENT_FIELDS,
+                                                  kwargs.merge(idempotency_key: idempotency_key,
+                                                               status_callback: status_callback)))
       CallPayment.from_hash(data)
     end
 
@@ -402,9 +438,11 @@ module VoiceML
     # next.
     #
     # @return [VoiceML::CallPayment]
-    def update_payment(call_sid, payment_sid, **kwargs)
+    def update_payment(call_sid, payment_sid, idempotency_key:, status_callback:, **kwargs)
       data = @transport.request(:post, path('Calls', call_sid, 'Payments', payment_sid),
-                                form: form_params(UPDATE_PAYMENT_FIELDS, kwargs))
+                                form: form_params(UPDATE_PAYMENT_FIELDS,
+                                                  kwargs.merge(idempotency_key: idempotency_key,
+                                                               status_callback: status_callback)))
       CallPayment.from_hash(data)
     end
   end
