@@ -8,6 +8,18 @@ module VoiceML
   # Raises `ArgumentError` for kwargs outside the field map, so a typo
   # (`machine_detecton:`) fails loudly instead of being silently dropped.
   module FieldMapping
+    # The server emits Twilio's canonical absolute product URLs in v1/v2 list
+    # envelopes. Map each resource family to the only foreign origin it may
+    # accept; page_url rewrites that origin to the configured VoiceML one before
+    # the transport sees it, so credentials are never sent to the alias.
+    CANONICAL_PAGE_ORIGINS = {
+      'VoiceV1' => 'https://voice.twilio.com',
+      'MonitorAlerts' => 'https://monitor.twilio.com',
+      'Pricing' => 'https://pricing.twilio.com',
+      'MessagingV1' => 'https://messaging.twilio.com',
+      'ConversationsV1' => 'https://conversations.twilio.com'
+    }.freeze
+
     private
 
     # Translate snake_case Ruby kwargs to the form/query field names the server
@@ -63,12 +75,31 @@ module VoiceML
       raise ArgumentError, 'expected an absolute next_page_url' if absolute && !uri.absolute?
 
       uri = URI.join("#{base.scheme}://#{base.authority}/", link) unless uri.absolute?
-      unless uri.scheme == base.scheme && uri.host == base.host && uri.port == base.port && !uri.userinfo
-        raise ArgumentError, 'next page must stay on the configured product origin'
+      same_origin = uri.scheme == base.scheme && uri.host == base.host && uri.port == base.port && !uri.userinfo
+      unless same_origin
+        canonical = canonical_page_origin
+        canonical_uri = URI.parse(canonical) unless canonical.nil?
+        canonical_alias = canonical_uri && uri.scheme == canonical_uri.scheme &&
+                          uri.host == canonical_uri.host && uri.port == canonical_uri.port && !uri.userinfo
+        unless canonical_alias
+          raise ArgumentError, 'next page must stay on the configured product origin'
+        end
+
+        uri.scheme = base.scheme
+        uri.host = base.host
+        uri.port = base.port
       end
       uri.to_s
     rescue URI::Error, ArgumentError => e
       raise ConnectionError.new("invalid next-page link: #{e.message}", status_code: 0)
+    end
+
+    def canonical_page_origin
+      class_name = self.class.name.to_s
+      mapping = CANONICAL_PAGE_ORIGINS.find do |resource_prefix, _origin|
+        class_name.start_with?("VoiceML::#{resource_prefix}")
+      end
+      mapping && mapping.last
     end
   end
 
