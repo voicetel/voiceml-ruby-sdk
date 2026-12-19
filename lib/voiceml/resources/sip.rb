@@ -31,7 +31,9 @@ module VoiceML
       'Secure' => :secure,
       'EmergencyCallingEnabled' => :emergency_calling_enabled,
       'ByocTrunkSid' => :byoc_trunk_sid,
-      'EmergencyCallerSid' => :emergency_caller_sid
+      'EmergencyCallerSid' => :emergency_caller_sid,
+      'TransferCallerId' => :transfer_caller_id,
+      'TransferMode' => :transfer_mode
     }.freeze
 
     PAGE_FIELDS = { 'Page' => :page, 'PageSize' => :page_size, 'PageToken' => :page_token }.freeze
@@ -57,6 +59,24 @@ module VoiceML
     def delete(domain_sid)
       @transport.request(:delete, path('SIP', 'Domains', domain_sid))
       nil
+    end
+
+    # Fetch the domain's recording defaults.
+    # @return [VoiceML::SipDomainRecording]
+    def fetch_recording(domain_sid)
+      SipDomainRecording.from_hash(
+        @transport.request(:get, path('SIP', 'Domains', domain_sid, 'Recording'))
+      )
+    end
+
+    # Update the domain's recording defaults.
+    # @return [VoiceML::SipDomainRecording]
+    def update_recording(domain_sid, mode: nil, trim: nil)
+      SipDomainRecording.from_hash(
+        @transport.request(:post, path('SIP', 'Domains', domain_sid, 'Recording'),
+                           form: form_params({ 'Mode' => :mode, 'Trim' => :trim },
+                                             { mode: mode, trim: trim }))
+      )
     end
 
     # --- Historical CredentialList mappings ---

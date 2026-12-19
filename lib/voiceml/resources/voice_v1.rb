@@ -222,10 +222,29 @@ module VoiceML
     end
   end
 
-  # /v1/Settings — DialingPermissions inheritance toggle (singleton).
+  # /v1/Settings and /v1/DialingPermissions.
   class VoiceV1DialingPermissionsResource
     include V1Pages
     include FieldMapping
+
+    COUNTRY_LIST_FIELDS = {
+      'IsoCode' => :iso_code,
+      'Continent' => :continent,
+      'CountryCode' => :country_code,
+      'LowRiskNumbersEnabled' => :low_risk_numbers_enabled,
+      'HighRiskSpecialNumbersEnabled' => :high_risk_special_numbers_enabled,
+      'HighRiskTollfraudNumbersEnabled' => :high_risk_tollfraud_numbers_enabled,
+      'PageSize' => :page_size,
+      'Page' => :page,
+      'PageToken' => :page_token
+    }.freeze
+
+    PREFIX_LIST_FIELDS = {
+      'PageSize' => :page_size,
+      'Page' => :page,
+      'PageToken' => :page_token
+    }.freeze
+
     def initialize(transport)
       @transport = transport
     end
@@ -238,6 +257,38 @@ module VoiceML
       form = {}
       form['DialingPermissionsInheritance'] = dialing_permissions_inheritance unless dialing_permissions_inheritance.nil?
       VoiceV1DialingPermissionsSettings.from_hash(@transport.request(:post, '/v1/Settings', form: form))
+    end
+
+    # @return [VoiceML::VoiceV1DialingPermissionsCountryBulkUpdate]
+    def create_bulk_country_update(update_request:)
+      VoiceV1DialingPermissionsCountryBulkUpdate.from_hash(
+        @transport.request(:post, '/v1/DialingPermissions/BulkCountryUpdates',
+                           form: { 'UpdateRequest' => update_request })
+      )
+    end
+
+    # @return [VoiceML::VoiceV1DialingPermissionsCountryList]
+    def list_countries(**kwargs)
+      VoiceV1DialingPermissionsCountryList.from_hash(
+        @transport.request(:get, '/v1/DialingPermissions/Countries',
+                           params: form_params(COUNTRY_LIST_FIELDS, kwargs))
+      )
+    end
+
+    # @return [VoiceML::VoiceV1DialingPermissionsCountry]
+    def fetch_country(iso_code)
+      VoiceV1DialingPermissionsCountry.from_hash(
+        @transport.request(:get, "/v1/DialingPermissions/Countries/#{encode_path_segment(iso_code)}")
+      )
+    end
+
+    # @return [VoiceML::VoiceV1DialingPermissionsHrsPrefixList]
+    def list_high_risk_special_prefixes(iso_code, **kwargs)
+      VoiceV1DialingPermissionsHrsPrefixList.from_hash(
+        @transport.request(:get,
+                           "/v1/DialingPermissions/Countries/#{encode_path_segment(iso_code)}/HighRiskSpecialPrefixes",
+                           params: form_params(PREFIX_LIST_FIELDS, kwargs))
+      )
     end
   end
 end

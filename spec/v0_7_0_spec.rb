@@ -298,6 +298,8 @@ RSpec.describe 'VoiceML v0.7.0' do
 
       payment = client.calls.update_payment(
         call_sid, payment_sid,
+        idempotency_key: 'idem-update-complete',
+        status_callback: 'https://example.com/cb',
         status: VoiceML::PaymentSessionStatus::COMPLETE
       )
       expect(payment.sid).to eq(payment_sid)
@@ -311,6 +313,8 @@ RSpec.describe 'VoiceML v0.7.0' do
 
       payment = client.calls.update_payment(
         call_sid, payment_sid,
+        idempotency_key: 'idem-update-capture',
+        status_callback: 'https://example.com/cb',
         capture: VoiceML::PaymentCapture::SECURITY_CODE
       )
       expect(payment.sid).to eq(payment_sid)

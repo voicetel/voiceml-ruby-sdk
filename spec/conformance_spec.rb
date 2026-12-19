@@ -55,6 +55,11 @@ CONFORMANCE_TARGETS = {
   'UpdateAccount' => [VoiceML::Account, %w[sid]],
   'FetchBalance' => [VoiceML::Balance, %w[account_sid]],
 
+  'CreateNewKey' => [VoiceML::NewKey, %w[sid secret]],
+  'FetchKey' => [VoiceML::Key, %w[sid]],
+  'UpdateKey' => [VoiceML::Key, %w[sid]],
+  'ListKey' => [VoiceML::KeyList, %w[uri]],
+
   'CreateCall' => [VoiceML::Call, %w[sid account_sid]],
   'FetchCall' => [VoiceML::Call, %w[sid account_sid]],
   'UpdateCall' => [VoiceML::Call, %w[sid account_sid]],
@@ -121,6 +126,17 @@ CONFORMANCE_TARGETS = {
   'ListMessage' => [VoiceML::MessageList, %w[uri]],
   'FetchMedia' => [VoiceML::Media, %w[sid account_sid]],
   'ListMedia' => [VoiceML::MediaList, %w[uri]],
+  'CreateMessageFeedback' => [VoiceML::MessageFeedback, %w[account_sid message_sid]],
+
+  'ListUsageRecord' => [VoiceML::UsageRecordList, %w[uri]],
+  'ListUsageRecordAllTime' => [VoiceML::UsageRecordList, %w[uri]],
+  'ListUsageRecordDaily' => [VoiceML::UsageRecordList, %w[uri]],
+  'ListUsageRecordLastMonth' => [VoiceML::UsageRecordList, %w[uri]],
+  'ListUsageRecordMonthly' => [VoiceML::UsageRecordList, %w[uri]],
+  'ListUsageRecordThisMonth' => [VoiceML::UsageRecordList, %w[uri]],
+  'ListUsageRecordToday' => [VoiceML::UsageRecordList, %w[uri]],
+  'ListUsageRecordYearly' => [VoiceML::UsageRecordList, %w[uri]],
+  'ListUsageRecordYesterday' => [VoiceML::UsageRecordList, %w[uri]],
 
   # Stream / SiprecSession Create/Update fixtures don't emit api_version
   # — same drift the TS harness fixed-forward — so sid/account_sid/call_sid
@@ -141,6 +157,7 @@ CONFORMANCE_TARGETS = {
   'ListNotification' => [VoiceML::NotificationsList, %w[uri]],
   'ListCallEvent' => [VoiceML::EventsList, %w[uri]],
   'CreateUserDefinedMessage' => [VoiceML::UserDefinedMessage, %w[sid account_sid]],
+  'CreateUserDefinedMessageSubscription' => [VoiceML::UserDefinedMessageSubscription, %w[sid account_sid call_sid]],
 
   # SIP Trunking — Domains, CredentialLists, Credentials, IpAccessControlLists,
   # IpAddresses, and the four mapping endpoints (legacy + /Auth/Calls/ +
