@@ -130,7 +130,7 @@ module PublicContract
 end
 
 RSpec.describe 'vendored public OpenAPI contract' do
-  it 'covers all 333 operations with spec methods, paths, fields, required inputs, hosts and auth' do
+  it 'covers all 346 operations with spec methods, paths, fields, required inputs, hosts and auth' do
     spec = JSON.parse(File.read(File.join(__dir__, 'fixtures/voiceml-openapi.json')))
     ops = PublicContract.operations(spec)
     records = []
@@ -173,7 +173,7 @@ RSpec.describe 'vendored public OpenAPI contract' do
     end
     missing = ops.reject { |op| covered.include?([op[:verb], op[:path]]) }.map { |op| op[:operation]['operationId'] }
     expect(missing).to eq([]), "missing operations: #{missing.join(', ')}"
-    expect(covered.length).to eq(333)
+    expect(covered.length).to eq(346)
     shared_hosts.each_value do |hosts|
       expect(hosts).to eq(Set['https://conversations.voicetel.com', 'https://messaging.voicetel.com'])
     end

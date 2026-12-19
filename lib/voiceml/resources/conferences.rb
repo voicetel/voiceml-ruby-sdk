@@ -9,7 +9,9 @@ module VoiceML
   class ConferencesResource < BaseResource
     UPDATE_PARTICIPANT_FIELDS = {
       'Muted' => :muted,
-      'Hold'  => :hold
+      'Hold'  => :hold,
+      'Coaching' => :coaching,
+      'CallSidToCoach' => :call_sid_to_coach
     }.freeze
 
     LIST_FIELDS = {
@@ -33,6 +35,10 @@ module VoiceML
       'Muted'                           => :muted,
       'StartConferenceOnEnter'          => :start_conference_on_enter,
       'EndConferenceOnExit'             => :end_conference_on_exit,
+      'CallSidToCoach'                  => :call_sid_to_coach,
+      'ClientNotificationUrl'           => :client_notification_url,
+      'Coaching'                        => :coaching,
+      'TimeLimit'                       => :time_limit,
       'Timeout'                         => :timeout,
       'StatusCallback'                  => :status_callback,
       'StatusCallbackMethod'            => :status_callback_method,
