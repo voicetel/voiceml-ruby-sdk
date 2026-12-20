@@ -9,8 +9,8 @@ RSpec.describe 'VoiceML v0.6.6' do
   let(:base_url)    { 'https://voiceml.example.test' }
 
   describe 'VoiceML::VERSION' do
-    it 'reports 0.9.5' do
-      expect(VoiceML::VERSION).to eq('0.9.5')
+    it 'reports 0.9.6' do
+      expect(VoiceML::VERSION).to eq('0.9.6')
     end
   end
 
