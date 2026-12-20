@@ -22,6 +22,11 @@ module VoiceML
     IDEMPOTENT_METHODS = %w[GET HEAD DELETE PUT].freeze
     RETRY_AFTER_CAP = 60.0
     MAX_REDIRECTS = 5
+    IDEMPOTENCY_HEADER = 'Idempotency-Key'
+    # POSTs under the 2010-04-01 account tree declare the optional
+    # Idempotency-Key header, except the SIP Domain recording update.
+    IDEMPOTENT_POST_PATH = %r{\A/2010-04-01/Accounts/[^/]+(?:/|\.json\z)}
+    NO_IDEMPOTENCY_PATH = %r{/SIP/Domains/[^/]+/Recording\.json\z}
 
     # Carries the phase separately from the exception type: an SSL error or
     # ETIMEDOUT during a response is not proof that a POST was never sent.
@@ -83,6 +88,26 @@ module VoiceML
       @http_client = http_client
       @connections = {}
       @mutex = Mutex.new
+      @idempotency_slot = :"voiceml_idempotency_key_#{object_id}"
+    end
+
+    # Send `key` as the `Idempotency-Key` header on every POST the block makes
+    # to an operation that declares it. The key is fiber-local and scoped to
+    # this transport, so concurrent threads and other clients are unaffected.
+    # Nested calls restore the outer key when the inner block returns.
+    def with_idempotency_key(key)
+      raise ArgumentError, 'with_idempotency_key requires a block' unless block_given?
+      unless key.is_a?(String) && !key.empty? && !key.match?(/[\r\n]/)
+        raise ArgumentError, 'idempotency key must be a non-empty single-line String'
+      end
+
+      previous = Thread.current[@idempotency_slot]
+      Thread.current[@idempotency_slot] = key
+      begin
+        yield
+      ensure
+        Thread.current[@idempotency_slot] = previous
+      end
     end
 
     # Release SDK-owned sockets. In-flight requests finish before close runs;
@@ -111,8 +136,8 @@ module VoiceML
     end
 
     # Authenticated binary GET with manual, origin-aware redirect handling.
-    def fetch_bytes(path, base_url: nil)
-      origin = build_uri(path, base_url, nil)
+    def fetch_bytes(path, base_url: nil, params: nil)
+      origin = build_uri(path, base_url, params)
       uri = origin
       redirects = 0
       loop do
@@ -161,6 +186,8 @@ module VoiceML
         req = build_net_request(verb, uri)
         req['Accept'] = accept
         req['User-Agent'] = @user_agent
+        idempotency_key = idempotency_key_for(verb, uri)
+        req[IDEMPOTENCY_HEADER] = idempotency_key if idempotency_key
         if auth
           key = @credential.call
           unless @account_sid && key
@@ -259,6 +286,16 @@ module VoiceML
       http.finish if http.started?
     rescue IOError, SystemCallError
       nil # A closed socket already satisfies close's postcondition.
+    end
+
+    def idempotency_key_for(verb, uri)
+      return nil unless verb == 'POST'
+
+      key = Thread.current[@idempotency_slot]
+      return nil if key.nil?
+      return nil unless uri.path.match?(IDEMPOTENT_POST_PATH) && !uri.path.match?(NO_IDEMPOTENCY_PATH)
+
+      key
     end
 
     def build_net_request(verb, uri)
@@ -371,8 +408,8 @@ module VoiceML
       @inner.request_raw(method, path, **options, base_url: @base_url)
     end
 
-    def fetch_bytes(path)
-      @inner.fetch_bytes(path, base_url: @base_url)
+    def fetch_bytes(path, params: nil)
+      @inner.fetch_bytes(path, base_url: @base_url, params: params)
     end
 
     def inspect

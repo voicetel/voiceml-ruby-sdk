@@ -12,6 +12,7 @@ module VoiceML
       status_callback status_callback_method status_callback_event
       message_status_callback sms_status_callback
       sms_url sms_method sms_fallback_url sms_fallback_method
+      public_application_connect_enabled
       date_created date_updated uri
     ].freeze
 

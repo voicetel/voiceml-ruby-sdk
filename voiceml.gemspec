@@ -13,7 +13,7 @@ Gem::Specification.new do |spec|
   spec.homepage      = 'https://github.com/voicetel/voiceml-ruby-sdk'
   spec.license       = 'MIT'
 
-  spec.required_ruby_version = '>= 3.1'
+  spec.required_ruby_version = '>= 3.3'
 
   spec.files         = Dir['lib/**/*', 'LICENSE', 'README.md']
   spec.require_paths = ['lib']

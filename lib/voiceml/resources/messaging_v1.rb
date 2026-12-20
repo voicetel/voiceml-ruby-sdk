@@ -40,7 +40,9 @@ module VoiceML
       'SynchronousValidation' => :synchronous_validation,
       'ValidityPeriod' => :validity_period,
       'Usecase' => :usecase,
-      'UseInboundWebhookOnNumber' => :use_inbound_webhook_on_number
+      'UseInboundWebhookOnNumber' => :use_inbound_webhook_on_number,
+      # VoiceML extension: inbound webhooks carry OptOutType for keyword matches.
+      'AdvancedOptOut' => :advanced_opt_out
     }.freeze
 
     def initialize(transport)
@@ -54,9 +56,11 @@ module VoiceML
       )
     end
 
-    def list(page_size: nil)
+    def list(page_size: nil, page: nil, page_token: nil)
       params = {}
       params['PageSize'] = page_size unless page_size.nil?
+      params['Page'] = page unless page.nil?
+      params['PageToken'] = page_token unless page_token.nil?
       MessagingServiceList.new(@transport.request(:get, '/v1/Services', params: params))
     end
 

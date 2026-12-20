@@ -28,9 +28,11 @@ module VoiceML
       @transport = transport
     end
 
-    def list(page_size: nil)
+    def list(page_size: nil, page: nil, page_token: nil)
       params = {}
       params['PageSize'] = page_size unless page_size.nil?
+      params['Page'] = page unless page.nil?
+      params['PageToken'] = page_token unless page_token.nil?
       VoiceV1IpRecordList.new(@transport.request(:get, '/v1/IpRecords', params: params))
     end
 
@@ -65,9 +67,11 @@ module VoiceML
       @transport = transport
     end
 
-    def list(page_size: nil)
+    def list(page_size: nil, page: nil, page_token: nil)
       params = {}
       params['PageSize'] = page_size unless page_size.nil?
+      params['Page'] = page unless page.nil?
+      params['PageToken'] = page_token unless page_token.nil?
       VoiceV1SourceIpMappingList.new(@transport.request(:get, '/v1/SourceIpMappings', params: params))
     end
 
@@ -112,9 +116,11 @@ module VoiceML
       @transport = transport
     end
 
-    def list(page_size: nil)
+    def list(page_size: nil, page: nil, page_token: nil)
       params = {}
       params['PageSize'] = page_size unless page_size.nil?
+      params['Page'] = page unless page.nil?
+      params['PageToken'] = page_token unless page_token.nil?
       VoiceV1ByocTrunkList.new(@transport.request(:get, '/v1/ByocTrunks', params: params))
     end
 
@@ -153,9 +159,11 @@ module VoiceML
       @transport = transport
     end
 
-    def list(page_size: nil)
+    def list(page_size: nil, page: nil, page_token: nil)
       params = {}
       params['PageSize'] = page_size unless page_size.nil?
+      params['Page'] = page unless page.nil?
+      params['PageToken'] = page_token unless page_token.nil?
       VoiceV1ConnectionPolicyList.new(@transport.request(:get, '/v1/ConnectionPolicies', params: params))
     end
 
@@ -181,9 +189,11 @@ module VoiceML
     end
 
     # --- /v1/ConnectionPolicies/{ConnectionPolicySid}/Targets ---
-    def list_targets(connection_policy_sid, page_size: nil)
+    def list_targets(connection_policy_sid, page_size: nil, page: nil, page_token: nil)
       params = {}
       params['PageSize'] = page_size unless page_size.nil?
+      params['Page'] = page unless page.nil?
+      params['PageToken'] = page_token unless page_token.nil?
       VoiceV1ConnectionPolicyTargetList.new(
         @transport.request(:get, "/v1/ConnectionPolicies/#{encode_path_segment(connection_policy_sid)}/Targets", params: params)
       )

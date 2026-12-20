@@ -50,9 +50,11 @@ module VoiceML
       @model     = model
     end
 
-    def list(page_size: nil)
+    def list(page_size: nil, page: nil, page_token: nil)
       params = {}
       params['PageSize'] = page_size unless page_size.nil?
+      params['Page'] = page unless page.nil?
+      params['PageToken'] = page_token unless page_token.nil?
       PricingCountriesList.new(@transport.request(:get, @base, params: params))
     end
 

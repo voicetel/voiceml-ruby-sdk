@@ -3,17 +3,14 @@ name: Publish to RubyGems
 # Publishes the voiceml gem to rubygems.org on every v* tag push.
 # Uses RubyGems Trusted Publishing (OIDC) — no long-lived API key.
 #
-# One-time setup (already done):
-#   https://rubygems.org/profile/oidc/pending_trusted_publishers
-#   - RubyGem Name: voiceml
+# Required one-time setup for the existing voiceml gem:
+#   - Create a trusted publisher on the gem's RubyGems page.
 #   - Repository Owner: voicetel
 #   - Repository Name: voiceml-ruby-sdk
 #   - Workflow Filename: publish.yml
 #   - Environment: (blank)
 #
-# The first successful publish promotes the pending publisher to a
-# live trusted publisher and claims the gem name under this account.
-# Subsequent publishes reuse the same trust grant.
+# The workflow requires the GitHub Actions id-token: write permission.
 
 on:
   push:
@@ -40,7 +37,7 @@ jobs:
 
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: '3.2'
+          ruby-version: '3.3'
           bundler-cache: true
 
       - name: Tag matches gem version

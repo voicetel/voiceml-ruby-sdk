@@ -102,9 +102,11 @@ module VoiceML
     end
 
     # --- Conversations ---
-    def list(page_size: nil)
+    def list(page_size: nil, page: nil, page_token: nil)
       params = {}
       params['PageSize'] = page_size unless page_size.nil?
+      params['Page'] = page unless page.nil?
+      params['PageToken'] = page_token unless page_token.nil?
       ConversationsV1ConversationList.new(@transport.request(:get, '/v1/Conversations', params: params))
     end
 
@@ -130,9 +132,11 @@ module VoiceML
     end
 
     # --- Messages ---
-    def list_messages(conversation_sid, page_size: nil)
+    def list_messages(conversation_sid, page_size: nil, page: nil, page_token: nil)
       params = {}
       params['PageSize'] = page_size unless page_size.nil?
+      params['Page'] = page unless page.nil?
+      params['PageToken'] = page_token unless page_token.nil?
       ConversationsV1ConversationMessageList.new(
         @transport.request(:get, "/v1/Conversations/#{encode_path_segment(conversation_sid)}/Messages", params: params)
       )
@@ -164,9 +168,11 @@ module VoiceML
     end
 
     # --- Message Receipts (read-only) ---
-    def list_message_receipts(conversation_sid, message_sid, page_size: nil)
+    def list_message_receipts(conversation_sid, message_sid, page_size: nil, page: nil, page_token: nil)
       params = {}
       params['PageSize'] = page_size unless page_size.nil?
+      params['Page'] = page unless page.nil?
+      params['PageToken'] = page_token unless page_token.nil?
       ConversationsV1ConversationMessageReceiptList.new(
         @transport.request(:get, "/v1/Conversations/#{encode_path_segment(conversation_sid)}/Messages/#{encode_path_segment(message_sid)}/Receipts",
                            params: params)
@@ -180,9 +186,11 @@ module VoiceML
     end
 
     # --- Participants ---
-    def list_participants(conversation_sid, page_size: nil)
+    def list_participants(conversation_sid, page_size: nil, page: nil, page_token: nil)
       params = {}
       params['PageSize'] = page_size unless page_size.nil?
+      params['Page'] = page unless page.nil?
+      params['PageToken'] = page_token unless page_token.nil?
       ConversationsV1ConversationParticipantList.new(
         @transport.request(:get, "/v1/Conversations/#{encode_path_segment(conversation_sid)}/Participants", params: params)
       )
@@ -214,9 +222,11 @@ module VoiceML
     end
 
     # --- Scoped Webhooks ---
-    def list_webhooks(conversation_sid, page_size: nil)
+    def list_webhooks(conversation_sid, page_size: nil, page: nil, page_token: nil)
       params = {}
       params['PageSize'] = page_size unless page_size.nil?
+      params['Page'] = page unless page.nil?
+      params['PageToken'] = page_token unless page_token.nil?
       ConversationsV1ConversationScopedWebhookList.new(
         @transport.request(:get, "/v1/Conversations/#{encode_path_segment(conversation_sid)}/Webhooks", params: params)
       )
@@ -260,9 +270,11 @@ module VoiceML
       @transport = transport
     end
 
-    def list(page_size: nil)
+    def list(page_size: nil, page: nil, page_token: nil)
       params = {}
       params['PageSize'] = page_size unless page_size.nil?
+      params['Page'] = page unless page.nil?
+      params['PageToken'] = page_token unless page_token.nil?
       ConversationsV1RoleList.new(@transport.request(:get, '/v1/Roles', params: params))
     end
 
@@ -315,9 +327,11 @@ module VoiceML
       @transport = transport
     end
 
-    def list(page_size: nil)
+    def list(page_size: nil, page: nil, page_token: nil)
       params = {}
       params['PageSize'] = page_size unless page_size.nil?
+      params['Page'] = page unless page.nil?
+      params['PageToken'] = page_token unless page_token.nil?
       ConversationsV1UserList.new(@transport.request(:get, '/v1/Users', params: params))
     end
 
@@ -342,9 +356,11 @@ module VoiceML
     end
 
     # --- /v1/Users/{Sid}/Conversations ---
-    def list_user_conversations(user_sid, page_size: nil)
+    def list_user_conversations(user_sid, page_size: nil, page: nil, page_token: nil)
       params = {}
       params['PageSize'] = page_size unless page_size.nil?
+      params['Page'] = page unless page.nil?
+      params['PageToken'] = page_token unless page_token.nil?
       ConversationsV1UserConversationList.new(
         @transport.request(:get, "/v1/Users/#{encode_path_segment(user_sid)}/Conversations", params: params)
       )
@@ -390,9 +406,11 @@ module VoiceML
       @transport = transport
     end
 
-    def list(page_size: nil)
+    def list(page_size: nil, page: nil, page_token: nil)
       params = {}
       params['PageSize'] = page_size unless page_size.nil?
+      params['Page'] = page unless page.nil?
+      params['PageToken'] = page_token unless page_token.nil?
       ConversationsV1CredentialList.new(@transport.request(:get, '/v1/Credentials', params: params))
     end
 
@@ -485,9 +503,11 @@ module VoiceML
     end
 
     # --- Addresses CRUD ---
-    def list_addresses(page_size: nil)
+    def list_addresses(page_size: nil, page: nil, page_token: nil)
       params = {}
       params['PageSize'] = page_size unless page_size.nil?
+      params['Page'] = page unless page.nil?
+      params['PageToken'] = page_token unless page_token.nil?
       ConversationsV1ConfigAddressList.new(
         @transport.request(:get, '/v1/Configuration/Addresses', params: params)
       )
@@ -528,11 +548,13 @@ module VoiceML
       @transport = transport
     end
 
-    def list(identity: nil, address: nil, page_size: nil)
+    def list(identity: nil, address: nil, page_size: nil, page: nil, page_token: nil)
       params = {}
       params['Identity'] = identity unless identity.nil?
       params['Address']  = address unless address.nil?
       params['PageSize'] = page_size unless page_size.nil?
+      params['Page'] = page unless page.nil?
+      params['PageToken'] = page_token unless page_token.nil?
       ConversationsV1ParticipantConversationList.new(
         @transport.request(:get, '/v1/ParticipantConversations', params: params)
       )
@@ -598,9 +620,11 @@ module VoiceML
       @transport = transport
     end
 
-    def list(page_size: nil)
+    def list(page_size: nil, page: nil, page_token: nil)
       params = {}
       params['PageSize'] = page_size unless page_size.nil?
+      params['Page'] = page unless page.nil?
+      params['PageToken'] = page_token unless page_token.nil?
       ConversationsV1ServiceList.new(@transport.request(:get, '/v1/Services', params: params))
     end
 
@@ -622,7 +646,9 @@ module VoiceML
       'SynchronousValidation' => :synchronous_validation,
       'ValidityPeriod' => :validity_period,
       'Usecase' => :usecase,
-      'UseInboundWebhookOnNumber' => :use_inbound_webhook_on_number
+      'UseInboundWebhookOnNumber' => :use_inbound_webhook_on_number,
+      # VoiceML extension: inbound webhooks carry OptOutType for keyword matches.
+      'AdvancedOptOut' => :advanced_opt_out
     }.freeze
 
     def create(**kwargs)
@@ -641,9 +667,11 @@ module VoiceML
     end
 
     # --- /v1/Services/{ChatServiceSid}/Conversations ---
-    def list_conversations(chat_service_sid, page_size: nil)
+    def list_conversations(chat_service_sid, page_size: nil, page: nil, page_token: nil)
       params = {}
       params['PageSize'] = page_size unless page_size.nil?
+      params['Page'] = page unless page.nil?
+      params['PageToken'] = page_token unless page_token.nil?
       ConversationsV1ServiceConversationList.new(
         @transport.request(:get, "/v1/Services/#{encode_path_segment(chat_service_sid)}/Conversations", params: params)
       )
@@ -812,9 +840,11 @@ module VoiceML
     end
 
     # --- ServiceConversation (5 CRUD) ---
-    def list_conversations(page_size: nil)
+    def list_conversations(page_size: nil, page: nil, page_token: nil)
       params = {}
       params['PageSize'] = page_size unless page_size.nil?
+      params['Page'] = page unless page.nil?
+      params['PageToken'] = page_token unless page_token.nil?
       ConversationsV1ServiceConversationList.new(
         @transport.request(:get, conv_root, params: params)
       )
@@ -845,9 +875,11 @@ module VoiceML
     end
 
     # --- ServiceConversationMessage (5 CRUD) ---
-    def list_messages(conversation_sid, page_size: nil)
+    def list_messages(conversation_sid, page_size: nil, page: nil, page_token: nil)
       params = {}
       params['PageSize'] = page_size unless page_size.nil?
+      params['Page'] = page unless page.nil?
+      params['PageToken'] = page_token unless page_token.nil?
       ConversationsV1ServiceConversationMessageList.new(
         @transport.request(:get, "#{conv_root}/#{encode_path_segment(conversation_sid)}/Messages", params: params)
       )
@@ -879,9 +911,11 @@ module VoiceML
     end
 
     # --- ServiceConversationMessageReceipt (list+fetch only) ---
-    def list_message_receipts(conversation_sid, message_sid, page_size: nil)
+    def list_message_receipts(conversation_sid, message_sid, page_size: nil, page: nil, page_token: nil)
       params = {}
       params['PageSize'] = page_size unless page_size.nil?
+      params['Page'] = page unless page.nil?
+      params['PageToken'] = page_token unless page_token.nil?
       ConversationsV1ServiceConversationMessageReceiptList.new(
         @transport.request(:get,
                            "#{conv_root}/#{encode_path_segment(conversation_sid)}/Messages/#{encode_path_segment(message_sid)}/Receipts",
@@ -897,9 +931,11 @@ module VoiceML
     end
 
     # --- ServiceConversationParticipant (5 CRUD) ---
-    def list_participants(conversation_sid, page_size: nil)
+    def list_participants(conversation_sid, page_size: nil, page: nil, page_token: nil)
       params = {}
       params['PageSize'] = page_size unless page_size.nil?
+      params['Page'] = page unless page.nil?
+      params['PageToken'] = page_token unless page_token.nil?
       ConversationsV1ServiceConversationParticipantList.new(
         @transport.request(:get, "#{conv_root}/#{encode_path_segment(conversation_sid)}/Participants", params: params)
       )
@@ -931,9 +967,11 @@ module VoiceML
     end
 
     # --- ServiceConversationScopedWebhook (5 CRUD) ---
-    def list_webhooks(conversation_sid, page_size: nil)
+    def list_webhooks(conversation_sid, page_size: nil, page: nil, page_token: nil)
       params = {}
       params['PageSize'] = page_size unless page_size.nil?
+      params['Page'] = page unless page.nil?
+      params['PageToken'] = page_token unless page_token.nil?
       ConversationsV1ServiceConversationScopedWebhookList.new(
         @transport.request(:get, "#{conv_root}/#{encode_path_segment(conversation_sid)}/Webhooks", params: params)
       )
@@ -974,29 +1012,35 @@ module VoiceML
     end
 
     # --- ServiceParticipantConversation (list only) ---
-    def list_participant_conversations(identity: nil, address: nil, page_size: nil)
+    def list_participant_conversations(identity: nil, address: nil, page_size: nil, page: nil, page_token: nil)
       params = {}
       params['Identity'] = identity unless identity.nil?
       params['Address']  = address  unless address.nil?
       params['PageSize'] = page_size unless page_size.nil?
+      params['Page'] = page unless page.nil?
+      params['PageToken'] = page_token unless page_token.nil?
       ConversationsV1ServiceParticipantConversationList.new(
         @transport.request(:get, "#{svc_root}/ParticipantConversations", params: params)
       )
     end
 
     # --- ServiceUserConversation (list only, under Users/{Sid}/Conversations) ---
-    def list_user_conversations(user_sid, page_size: nil)
+    def list_user_conversations(user_sid, page_size: nil, page: nil, page_token: nil)
       params = {}
       params['PageSize'] = page_size unless page_size.nil?
+      params['Page'] = page unless page.nil?
+      params['PageToken'] = page_token unless page_token.nil?
       ConversationsV1ServiceUserConversationList.new(
         @transport.request(:get, "#{svc_root}/Users/#{encode_path_segment(user_sid)}/Conversations", params: params)
       )
     end
 
     # --- ServiceRole (5 CRUD) ---
-    def list_roles(page_size: nil)
+    def list_roles(page_size: nil, page: nil, page_token: nil)
       params = {}
       params['PageSize'] = page_size unless page_size.nil?
+      params['Page'] = page unless page.nil?
+      params['PageToken'] = page_token unless page_token.nil?
       ConversationsV1ServiceRoleList.new(
         @transport.request(:get, "#{svc_root}/Roles", params: params)
       )
@@ -1028,9 +1072,11 @@ module VoiceML
     end
 
     # --- ServiceUser (5 CRUD) ---
-    def list_users(page_size: nil)
+    def list_users(page_size: nil, page: nil, page_token: nil)
       params = {}
       params['PageSize'] = page_size unless page_size.nil?
+      params['Page'] = page unless page.nil?
+      params['PageToken'] = page_token unless page_token.nil?
       ConversationsV1ServiceUserList.new(
         @transport.request(:get, "#{svc_root}/Users", params: params)
       )
@@ -1063,11 +1109,13 @@ module VoiceML
     end
 
     # --- ServiceBinding (list/fetch/delete only) ---
-    def list_bindings(binding_type: nil, identity: nil, page_size: nil)
+    def list_bindings(binding_type: nil, identity: nil, page_size: nil, page: nil, page_token: nil)
       params = {}
       params['BindingType'] = binding_type unless binding_type.nil?
       params['Identity']    = identity     unless identity.nil?
       params['PageSize']    = page_size    unless page_size.nil?
+      params['Page'] = page unless page.nil?
+      params['PageToken'] = page_token unless page_token.nil?
       ConversationsV1ServiceBindingList.new(
         @transport.request(:get, "#{svc_root}/Bindings", params: params)
       )

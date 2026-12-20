@@ -174,6 +174,8 @@ module VoiceML
     def self.from_hash(h); h.nil? ? nil : new(h); end
   end
 
+  # Every field is nullable: an IsoCountry with no pricing data answers 200
+  # with an all-null body, so `phone_number_prices` is `nil` (not `[]`) then.
   class PricingPhoneNumberCountry
     include RawAttributes
     attr_reader :country, :iso_country, :phone_number_prices, :price_unit, :url
@@ -181,8 +183,8 @@ module VoiceML
       @raw_attributes = attrs
       @country     = attrs['country'] || attrs[:country]
       @iso_country = attrs['iso_country'] || attrs[:iso_country]
-      @phone_number_prices =
-        (attrs['phone_number_prices'] || []).map { |h| PricingPhoneNumberPrice.from_hash(h) }
+      prices = attrs.key?('phone_number_prices') ? attrs['phone_number_prices'] : attrs[:phone_number_prices]
+      @phone_number_prices = prices&.map { |h| PricingPhoneNumberPrice.from_hash(h) }
       @price_unit = attrs['price_unit'] || attrs[:price_unit]
       @url        = attrs['url'] || attrs[:url]
     end
