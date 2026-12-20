@@ -211,6 +211,50 @@ CONFORMANCE_TARGETS = {
   'ListSipAuthRegistrationsCredentialListMapping' => [VoiceML::SipAuthMappingList, %w[uri]]
 }.freeze
 
+# Every canonical error response has an explicit expectation. Unknown errors
+# fail closed instead of entering a successful model factory.
+ERROR_FIXTURES = {
+  'ListCall/validationAfterSid' => {
+    status: 400,
+    code: 20001,
+    message: 'The CallSid you supplied for AfterSid is invalid: garbage',
+    more_info: 'https://www.twilio.com/docs/errors/20001',
+    headers: { 'Content-Type' => 'application/json;charset=utf-8' }
+  },
+  'ListCall/authenticationMissing' => {
+    status: 401,
+    code: 20003,
+    message: 'Authentication Error - No credentials provided',
+    more_info: 'https://www.twilio.com/docs/errors/20003',
+    headers: {
+      'Content-Type' => 'application/json',
+      'WWW-Authenticate' => 'Basic realm="Twilio API"',
+      'X-Twilio-Error-Code' => '20003'
+    }
+  },
+  'CreateParticipant/conflictWhisperParticipantMissing' => {
+    status: 409,
+    code: 16028,
+    message: 'Participant to be whispered is not present in the conference',
+    more_info: 'https://www.twilio.com/docs/errors/16028',
+    headers: { 'Content-Type' => 'application/json;charset=utf-8' }
+  },
+  'voice.v1.ipRecords.create/authorizationClaimRefused' => {
+    status: 403,
+    code: 20003,
+    message: 'Not authorized to claim the specified IP address or CIDR block',
+    more_info: 'https://www.twilio.com/docs/errors/20003',
+    headers: { 'Content-Type' => 'application/json;charset=utf-8' }
+  },
+  'FetchRecording/notFound' => {
+    status: 404,
+    code: 20404,
+    message: 'The requested resource /2010-04-01/Accounts/<account>/Recordings/<RE#1>.json was not found',
+    more_info: 'https://www.twilio.com/docs/errors/20404',
+    headers: { 'Content-Type' => 'application/json;charset=utf-8' }
+  }
+}.freeze
+
 def load_conformance_entries
   root = ENV[FIXTURES_ENV]
   return [] if root.nil? || root.empty?
@@ -219,12 +263,19 @@ def load_conformance_entries
   return [] unless File.exist?(index_path)
 
   entries = JSON.parse(File.read(index_path))
+  error_count = entries.count { |entry| entry['status'].to_i >= 400 }
+  if error_count != ERROR_FIXTURES.length
+    raise "error fixture count = #{error_count}, want #{ERROR_FIXTURES.length} explicit expectations"
+  end
+
   entries.map do |entry|
     {
       op_id: entry['operation_id'],
       resource: entry['resource'],
       example: entry['example_name'],
-      path: File.join(root, entry['file'])
+      path: File.join(root, entry['file']),
+      status: entry['status'].to_i,
+      headers: entry['headers'] || {}
     }
   end
 end
@@ -239,6 +290,23 @@ RSpec.describe 'Twilio response-shape conformance' do
   else
     entries.each do |entry|
       it "#{entry[:resource]}/#{entry[:op_id]}/#{entry[:example]}" do
+        body = JSON.parse(File.read(entry[:path]))
+        if entry[:status] >= 400
+          key = "#{entry[:op_id]}/#{entry[:example]}"
+          expected = ERROR_FIXTURES[key]
+          raise "no error expectation mapped for #{key}" if expected.nil?
+
+          expect(entry[:status]).to eq(expected[:status])
+          expect(entry[:headers]).to eq(expected[:headers])
+          expect(body).to eq(
+            'code' => expected[:code],
+            'message' => expected[:message],
+            'more_info' => expected[:more_info],
+            'status' => expected[:status]
+          )
+          next
+        end
+
         target = CONFORMANCE_TARGETS[entry[:op_id]]
         if target.nil?
           raise "conformance harness: no mapping for operation_id=#{entry[:op_id]} " \
@@ -246,7 +314,6 @@ RSpec.describe 'Twilio response-shape conformance' do
         end
 
         klass, required_fields = target
-        body = JSON.parse(File.read(entry[:path]))
         instance = klass.from_hash(body)
 
         expect(instance).not_to be_nil, "#{klass}.from_hash returned nil"
