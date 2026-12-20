@@ -2,14 +2,14 @@
 
 require 'spec_helper'
 
-# Wire-shape tests for the canonical 0.9.8 contract: the conference and
+# Wire-shape tests for the canonical 0.9.9 contract: the conference and
 # participant controls, Page/PageToken on the v1/v2 lists, RequestedChannels,
-# the RetentionBackupEnabled and AdvancedOptOut extensions,
-# VoiceCallerIdLookup and the full typed IncomingPhoneNumbers bodies,
+# the recording-create Trim field, the RetentionBackupEnabled and AdvancedOptOut
+# extensions, VoiceCallerIdLookup and the full typed IncomingPhoneNumbers bodies,
 # Application.public_application_connect_enabled, the nullable Pricing
 # PhoneNumber country, the optional Idempotency-Key header and a fixture-driven
 # nullability audit of every response model.
-RSpec.describe 'VoiceML v0.9.8 — canonical 0.9.8 contract' do
+RSpec.describe 'VoiceML v0.9.9 — canonical 0.9.9 contract' do
   let(:account_sid) { "AC#{'f' * 32}" }
   let(:api_key)     { 'secret-key-1234' }
   let(:base_url)    { 'https://voiceml.example.test' }
@@ -31,10 +31,10 @@ RSpec.describe 'VoiceML v0.9.8 — canonical 0.9.8 contract' do
   end
 
   describe 'version' do
-    it 'reports 0.9.8 and vendors the 0.9.8 contract' do
-      expect(VoiceML::VERSION).to eq('0.9.8')
-      expect(fixture.dig('info', 'version')).to eq('0.9.8')
-      expect(Gem::Specification.load(File.expand_path('../voiceml.gemspec', __dir__)).version.to_s).to eq('0.9.8')
+    it 'reports 0.9.9 and vendors the 0.9.9 contract' do
+      expect(VoiceML::VERSION).to eq('0.9.9')
+      expect(fixture.dig('info', 'version')).to eq('0.9.9')
+      expect(Gem::Specification.load(File.expand_path('../voiceml.gemspec', __dir__)).version.to_s).to eq('0.9.9')
     end
   end
 
@@ -149,6 +149,41 @@ RSpec.describe 'VoiceML v0.9.8 — canonical 0.9.8 contract' do
              .to_return(status: 200, body: 'RIFF', headers: { 'Content-Type' => 'audio/x-wav' })
 
       client.recordings.get_audio(recording_sid)
+
+      expect(stub).to have_been_requested.once
+    end
+  end
+
+  describe 'calls.start_recording' do
+    let(:recording_sid) { "RE#{'9' * 32}" }
+
+    it 'sends Trim on the recording-create request' do
+      stub = stub_request(:post, "#{base_url}#{api_path('Calls', call_sid, 'Recordings')}")
+             .with { |req| form_of(req) == [%w[Trim trim-silence]] }
+             .to_return(status: 201, body: { sid: recording_sid }.to_json, headers: json)
+
+      recording = client.calls.start_recording(call_sid, trim: 'trim-silence')
+
+      expect(stub).to have_been_requested.once
+      expect(recording.sid).to eq(recording_sid)
+    end
+
+    it 'sends the do-not-trim spelling the contract declares as the REST default' do
+      stub = stub_request(:post, "#{base_url}#{api_path('Calls', call_sid, 'Recordings')}")
+             .with { |req| form_of(req) == [%w[Trim do-not-trim]] }
+             .to_return(status: 201, body: { sid: recording_sid }.to_json, headers: json)
+
+      client.calls.start_recording(call_sid, trim: 'do-not-trim')
+
+      expect(stub).to have_been_requested.once
+    end
+
+    it 'omits Trim when none is given' do
+      stub = stub_request(:post, "#{base_url}#{api_path('Calls', call_sid, 'Recordings')}")
+             .with { |req| form_of(req).none? { |k, _| k == 'Trim' } }
+             .to_return(status: 201, body: { sid: recording_sid }.to_json, headers: json)
+
+      client.calls.start_recording(call_sid)
 
       expect(stub).to have_been_requested.once
     end

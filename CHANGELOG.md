@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.9.9] - 2026-12-20
+
+Built against the canonical OpenAPI 0.9.9 contract (346 operations).
+
+### Added
+- `trim:` on `calls.start_recording` (`Trim`): `do-not-trim` is the REST
+  default and leaves the recording untouched; `trim-silence` trims leading
+  and trailing silence from the finished recording.
+
 ## [0.9.8] - 2026-12-20
 
 Built against the canonical OpenAPI 0.9.8 contract (346 operations).

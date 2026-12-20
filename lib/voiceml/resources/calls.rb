@@ -116,6 +116,7 @@ module VoiceML
       'RecordingChannels' => :recording_channels,
       'RecordingTrack' => :recording_track,
       'PlayBeep' => :play_beep,
+      'Trim' => :trim,
       'RecordingStatusCallback' => :recording_status_callback,
       'RecordingStatusCallbackMethod' => :recording_status_callback_method,
       'RecordingStatusCallbackEvent' => :recording_status_callback_event
