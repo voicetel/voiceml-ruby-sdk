@@ -2,6 +2,7 @@
 
 require 'openssl'
 
+# VoiceML Ruby SDK namespace.
 module VoiceML
   # Validates the `X-Twilio-Signature` header on inbound VoiceML webhooks, and
   # computes signatures for testing server-side handlers.
@@ -97,21 +98,22 @@ module VoiceML
 
       prefix = match[0]
       rest = s[prefix.length..] || ''
-      if prefix =~ %r{\Ahttps://[^/?#]+:443\z}
+      case prefix
+      when %r{\Ahttps://[^/?#]+:443\z}
         prefix.sub(/:443\z/, '') + rest
-      elsif prefix =~ %r{\Ahttps://[^/?#:]+\z}
+      when %r{\Ahttps://[^/?#:]+\z}
         "#{prefix}:443#{rest}"
-      elsif prefix =~ %r{\Ahttp://[^/?#]+:80\z}
+      when %r{\Ahttp://[^/?#]+:80\z}
         prefix.sub(/:80\z/, '') + rest
-      elsif prefix =~ %r{\Ahttp://[^/?#:]+\z}
+      when %r{\Ahttp://[^/?#:]+\z}
         "#{prefix}:80#{rest}"
       end
     end
 
-    def constant_time_equal?(a, b)
-      return false unless a.bytesize == b.bytesize
+    def constant_time_equal?(expected, actual)
+      return false unless expected.bytesize == actual.bytesize
 
-      OpenSSL.fixed_length_secure_compare(a, b)
+      OpenSSL.fixed_length_secure_compare(expected, actual)
     end
   end
 

@@ -12,15 +12,15 @@ module VoiceML
   # and delete.
   class RecordingsResource < BaseResource
     LIST_FIELDS = {
-      'DateCreated'   => :date_created,
-      'DateCreated<'  => :date_created_lt,
-      'DateCreated>'  => :date_created_gt,
-      'CallSid'       => :call_sid,
+      'DateCreated' => :date_created,
+      'DateCreated<' => :date_created_lt,
+      'DateCreated>' => :date_created_gt,
+      'CallSid' => :call_sid,
       'ConferenceSid' => :conference_sid,
       'IncludeSoftDeleted' => :include_soft_deleted,
-      'Page'          => :page,
-      'PageSize'      => :page_size,
-      'PageToken'     => :page_token
+      'Page' => :page,
+      'PageSize' => :page_size,
+      'PageToken' => :page_token
     }.freeze
 
     GET_FIELDS = {
@@ -45,10 +45,10 @@ module VoiceML
 
     # @yield [VoiceML::Recording]
     # @return [Enumerator<VoiceML::Recording>] when no block given
-    def each(**kwargs, &block)
-      return enum_for(:each, **kwargs) unless block
+    def each(**, &block)
+      return enum_for(:each, **) unless block
 
-      page = list(**kwargs)
+      page = list(**)
       loop do
         page.recordings.each(&block)
         nxt = next_page(page)
@@ -75,10 +75,14 @@ module VoiceML
     # - `302 Found` — archived to S3; the SDK follows the presigned URL.
     # - `410 Gone` — local file gone AND no S3 key. Raises `VoiceML::GoneError`.
     #
+    # @param requested_channels [Integer, nil] `RequestedChannels`: `1` downmixes
+    #   a dual-channel recording to mono; `2` keeps both channels.
     # @return [VoiceML::RecordingAudio]
-    def get_audio(recording_sid)
+    def get_audio(recording_sid, requested_channels: nil)
+      params = {}
+      params['RequestedChannels'] = requested_channels unless requested_channels.nil?
       status, content, headers = @transport.fetch_bytes(
-        "#{path('Recordings', recording_sid, suffix: '')}.wav"
+        "#{path('Recordings', recording_sid, suffix: '')}.wav", params: params
       )
       content_type = headers['content-type']
       content_type = content_type.first if content_type.is_a?(Array)

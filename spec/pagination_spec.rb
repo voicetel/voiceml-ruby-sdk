@@ -9,9 +9,18 @@ RSpec.describe 'pagination via each()' do
   # calls.each — two pages linked by next_page_uri with a PageToken
   # ---------------------------------------------------------------------------
   describe 'client.calls.each' do
-    let(:call1) { { 'sid' => 'CA00000000000000000000000000000001', 'account_sid' => ACCOUNT_SID, 'status' => 'completed', 'direction' => 'outbound-api' } }
-    let(:call2) { { 'sid' => 'CA00000000000000000000000000000002', 'account_sid' => ACCOUNT_SID, 'status' => 'completed', 'direction' => 'outbound-api' } }
-    let(:call3) { { 'sid' => 'CA00000000000000000000000000000003', 'account_sid' => ACCOUNT_SID, 'status' => 'completed', 'direction' => 'outbound-api' } }
+    let(:call1) do
+      { 'sid' => 'CA00000000000000000000000000000001', 'account_sid' => ACCOUNT_SID, 'status' => 'completed',
+        'direction' => 'outbound-api' }
+    end
+    let(:call2) do
+      { 'sid' => 'CA00000000000000000000000000000002', 'account_sid' => ACCOUNT_SID, 'status' => 'completed',
+        'direction' => 'outbound-api' }
+    end
+    let(:call3) do
+      { 'sid' => 'CA00000000000000000000000000000003', 'account_sid' => ACCOUNT_SID, 'status' => 'completed',
+        'direction' => 'outbound-api' }
+    end
 
     it 'iterates across two pages, following next_page_uri verbatim' do
       stub_request(:get, "#{base_url}#{accounts_path('Calls')}")
@@ -37,15 +46,14 @@ RSpec.describe 'pagination via each()' do
           headers: { 'Content-Type' => 'application/json' }
         )
 
-      collected = []
-      client.calls.each { |c| collected << c }
+      collected = client.calls.each.to_a
 
       expect(collected.length).to eq(3)
       expect(collected.map(&:sid)).to eq(%w[
-        CA00000000000000000000000000000001
-        CA00000000000000000000000000000002
-        CA00000000000000000000000000000003
-      ])
+                                           CA00000000000000000000000000000001
+                                           CA00000000000000000000000000000002
+                                           CA00000000000000000000000000000003
+                                         ])
     end
 
     it 'never synthesises Page=N: page 2 is requested only via the PageToken' do
@@ -120,9 +128,18 @@ RSpec.describe 'pagination via each()' do
   # conferences.each — two pages (2 + 1 = 3 total)
   # ---------------------------------------------------------------------------
   describe 'client.conferences.each' do
-    let(:conf1) { { 'sid' => 'CF00000000000000000000000000000001', 'account_sid' => ACCOUNT_SID, 'friendly_name' => 'room-1', 'status' => 'in-progress' } }
-    let(:conf2) { { 'sid' => 'CF00000000000000000000000000000002', 'account_sid' => ACCOUNT_SID, 'friendly_name' => 'room-2', 'status' => 'in-progress' } }
-    let(:conf3) { { 'sid' => 'CF00000000000000000000000000000003', 'account_sid' => ACCOUNT_SID, 'friendly_name' => 'room-3', 'status' => 'completed' } }
+    let(:conf1) do
+      { 'sid' => 'CF00000000000000000000000000000001', 'account_sid' => ACCOUNT_SID, 'friendly_name' => 'room-1',
+        'status' => 'in-progress' }
+    end
+    let(:conf2) do
+      { 'sid' => 'CF00000000000000000000000000000002', 'account_sid' => ACCOUNT_SID, 'friendly_name' => 'room-2',
+        'status' => 'in-progress' }
+    end
+    let(:conf3) do
+      { 'sid' => 'CF00000000000000000000000000000003', 'account_sid' => ACCOUNT_SID, 'friendly_name' => 'room-3',
+        'status' => 'completed' }
+    end
 
     it 'iterates across two pages and yields every conference' do
       stub_request(:get, "#{base_url}#{accounts_path('Conferences')}")
@@ -148,15 +165,14 @@ RSpec.describe 'pagination via each()' do
           headers: { 'Content-Type' => 'application/json' }
         )
 
-      collected = []
-      client.conferences.each { |c| collected << c }
+      collected = client.conferences.each.to_a
 
       expect(collected.length).to eq(3)
       expect(collected.map(&:sid)).to eq(%w[
-        CF00000000000000000000000000000001
-        CF00000000000000000000000000000002
-        CF00000000000000000000000000000003
-      ])
+                                           CF00000000000000000000000000000001
+                                           CF00000000000000000000000000000002
+                                           CF00000000000000000000000000000003
+                                         ])
     end
   end
 
@@ -164,9 +180,15 @@ RSpec.describe 'pagination via each()' do
   # recordings.each — the server requires PageToken on page 2+
   # ---------------------------------------------------------------------------
   describe 'client.recordings.each' do
-    let(:rec1) { { 'sid' => 'RE00000000000000000000000000000001', 'account_sid' => ACCOUNT_SID, 'status' => 'completed' } }
-    let(:rec2) { { 'sid' => 'RE00000000000000000000000000000002', 'account_sid' => ACCOUNT_SID, 'status' => 'completed' } }
-    let(:rec3) { { 'sid' => 'RE00000000000000000000000000000003', 'account_sid' => ACCOUNT_SID, 'status' => 'completed' } }
+    let(:rec1) do
+      { 'sid' => 'RE00000000000000000000000000000001', 'account_sid' => ACCOUNT_SID, 'status' => 'completed' }
+    end
+    let(:rec2) do
+      { 'sid' => 'RE00000000000000000000000000000002', 'account_sid' => ACCOUNT_SID, 'status' => 'completed' }
+    end
+    let(:rec3) do
+      { 'sid' => 'RE00000000000000000000000000000003', 'account_sid' => ACCOUNT_SID, 'status' => 'completed' }
+    end
 
     it 'iterates across two pages, sending the PageToken from next_page_uri' do
       stub_request(:get, "#{base_url}#{accounts_path('Recordings')}")
@@ -192,15 +214,14 @@ RSpec.describe 'pagination via each()' do
           headers: { 'Content-Type' => 'application/json' }
         )
 
-      collected = []
-      client.recordings.each { |r| collected << r }
+      collected = client.recordings.each.to_a
 
       expect(collected.length).to eq(3)
       expect(collected.map(&:sid)).to eq(%w[
-        RE00000000000000000000000000000001
-        RE00000000000000000000000000000002
-        RE00000000000000000000000000000003
-      ])
+                                           RE00000000000000000000000000000001
+                                           RE00000000000000000000000000000002
+                                           RE00000000000000000000000000000003
+                                         ])
     end
   end
 
@@ -208,9 +229,18 @@ RSpec.describe 'pagination via each()' do
   # queues.each — two pages (2 + 1 = 3 total)
   # ---------------------------------------------------------------------------
   describe 'client.queues.each' do
-    let(:q1) { { 'sid' => 'QU00000000000000000000000000000001', 'account_sid' => ACCOUNT_SID, 'friendly_name' => 'support', 'current_size' => 5 } }
-    let(:q2) { { 'sid' => 'QU00000000000000000000000000000002', 'account_sid' => ACCOUNT_SID, 'friendly_name' => 'sales', 'current_size' => 3 } }
-    let(:q3) { { 'sid' => 'QU00000000000000000000000000000003', 'account_sid' => ACCOUNT_SID, 'friendly_name' => 'billing', 'current_size' => 0 } }
+    let(:q1) do
+      { 'sid' => 'QU00000000000000000000000000000001', 'account_sid' => ACCOUNT_SID, 'friendly_name' => 'support',
+        'current_size' => 5 }
+    end
+    let(:q2) do
+      { 'sid' => 'QU00000000000000000000000000000002', 'account_sid' => ACCOUNT_SID, 'friendly_name' => 'sales',
+        'current_size' => 3 }
+    end
+    let(:q3) do
+      { 'sid' => 'QU00000000000000000000000000000003', 'account_sid' => ACCOUNT_SID, 'friendly_name' => 'billing',
+        'current_size' => 0 }
+    end
 
     it 'iterates across two pages and yields every queue' do
       stub_request(:get, "#{base_url}#{accounts_path('Queues')}")
@@ -236,15 +266,14 @@ RSpec.describe 'pagination via each()' do
           headers: { 'Content-Type' => 'application/json' }
         )
 
-      collected = []
-      client.queues.each { |q| collected << q }
+      collected = client.queues.each.to_a
 
       expect(collected.length).to eq(3)
       expect(collected.map(&:sid)).to eq(%w[
-        QU00000000000000000000000000000001
-        QU00000000000000000000000000000002
-        QU00000000000000000000000000000003
-      ])
+                                           QU00000000000000000000000000000001
+                                           QU00000000000000000000000000000002
+                                           QU00000000000000000000000000000003
+                                         ])
     end
   end
 
@@ -253,7 +282,8 @@ RSpec.describe 'pagination via each()' do
   # ---------------------------------------------------------------------------
   describe 'single-page edge case' do
     it 'yields all items and stops when next_page_uri is nil on the first page' do
-      call1 = { 'sid' => 'CA00000000000000000000000000000099', 'account_sid' => ACCOUNT_SID, 'status' => 'completed', 'direction' => 'inbound' }
+      call1 = { 'sid' => 'CA00000000000000000000000000000099', 'account_sid' => ACCOUNT_SID, 'status' => 'completed',
+                'direction' => 'inbound' }
 
       stub_request(:get, "#{base_url}#{accounts_path('Calls')}")
         .to_return(
@@ -266,8 +296,7 @@ RSpec.describe 'pagination via each()' do
           headers: { 'Content-Type' => 'application/json' }
         )
 
-      collected = []
-      client.calls.each { |c| collected << c }
+      collected = client.calls.each.to_a
 
       expect(collected.length).to eq(1)
       expect(collected.first.sid).to eq('CA00000000000000000000000000000099')
@@ -283,24 +312,24 @@ RSpec.describe 'pagination via each()' do
       call2 = { 'sid' => 'CA00000000000000000000000000000072', 'account_sid' => ACCOUNT_SID, 'status' => 'completed' }
 
       first_page = stub_request(:get, "#{base_url}#{accounts_path('Calls')}")
-        .to_return(
-          status: 200,
-          body: {
-            calls: [call1, call2],
-            page: 0, page_size: 2,
-            next_page_uri: "#{accounts_path('Calls')}?Page=1&PageToken=PACA000000000000000000000000000072"
-          }.to_json,
-          headers: { 'Content-Type' => 'application/json' }
-        )
+                   .to_return(
+                     status: 200,
+                     body: {
+                       calls: [call1, call2],
+                       page: 0, page_size: 2,
+                       next_page_uri: "#{accounts_path('Calls')}?Page=1&PageToken=PACA000000000000000000000000000072"
+                     }.to_json,
+                     headers: { 'Content-Type' => 'application/json' }
+                   )
       second_page = stub_request(:get, "#{base_url}#{accounts_path('Calls')}")
-        .with(query: { 'Page' => '1', 'PageToken' => 'PACA000000000000000000000000000072' })
-        .to_return(
-          status: 200,
-          body: { calls: [], page: 1, page_size: 2, next_page_uri: nil }.to_json,
-          headers: { 'Content-Type' => 'application/json' }
-        )
+                    .with(query: { 'Page' => '1', 'PageToken' => 'PACA000000000000000000000000000072' })
+                    .to_return(
+                      status: 200,
+                      body: { calls: [], page: 1, page_size: 2, next_page_uri: nil }.to_json,
+                      headers: { 'Content-Type' => 'application/json' }
+                    )
 
-      client.calls.each { |_c| break }
+      client.calls.each.first
 
       expect(first_page).to have_been_requested.once
       expect(second_page).not_to have_been_requested

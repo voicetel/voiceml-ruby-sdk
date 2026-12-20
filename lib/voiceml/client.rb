@@ -56,6 +56,34 @@ module VoiceML
                 :messaging_v1, :pricing, :accounts, :outgoing_caller_ids, :exports,
                 :usage_records, :transcriptions, :monitor_alerts, :keys
 
+    # One resource object per API group, in reader order.
+    RESOURCES = {
+      calls:                  CallsResource,
+      conferences:            ConferencesResource,
+      queues:                 QueuesResource,
+      applications:           ApplicationsResource,
+      recordings:             RecordingsResource,
+      incoming_phone_numbers: IncomingPhoneNumbersResource,
+      notifications:          NotificationsResource,
+      diagnostics:            DiagnosticsResource,
+      messages:               MessagesResource,
+      sip:                    SipResource,
+      routes_v2:              RoutesV2Resource,
+      voice_v1:               VoiceV1Resource,
+      conversations_v1:       ConversationsV1Resource,
+      assistants_v1:          AssistantsV1Resource,
+      messaging_v1:           MessagingV1Resource,
+      pricing:                PricingResource,
+      accounts:               AccountsResource,
+      outgoing_caller_ids:    OutgoingCallerIdsResource,
+      exports:                ExportsResource,
+      usage_records:          UsageRecordsResource,
+      transcriptions:         TranscriptionsResource,
+      monitor_alerts:         MonitorAlertsResource,
+      keys:                   KeysResource
+    }.freeze
+    private_constant :RESOURCES
+
     # @param account_sid [String] Twilio-format AccountSid (`AC` + 32 hex).
     # @param api_key     [String, nil] per-tenant VoiceML API key. Pass either `api_key:` or
     #   the Twilio-compatible alias `auth_token:` (not both — `ArgumentError` if you do).
@@ -84,9 +112,7 @@ module VoiceML
                    max_retries: Transport::DEFAULT_MAX_RETRIES,
                    user_agent: nil, http_client: nil,
                    messaging_base_url: nil, conversations_base_url: nil)
-      if !api_key.nil? && !auth_token.nil?
-        raise ArgumentError, 'pass either api_key: or auth_token:, not both'
-      end
+      raise ArgumentError, 'pass either api_key: or auth_token:, not both' if !api_key.nil? && !auth_token.nil?
 
       resolved_key = api_key || auth_token
 
@@ -110,29 +136,10 @@ module VoiceML
       messaging_transport     = ScopedTransport.new(@transport, messaging_host)
       conversations_transport = ScopedTransport.new(@transport, conversations_host)
 
-      @calls                  = CallsResource.new(@transport)
-      @conferences            = ConferencesResource.new(@transport)
-      @queues                 = QueuesResource.new(@transport)
-      @applications           = ApplicationsResource.new(@transport)
-      @recordings             = RecordingsResource.new(@transport)
-      @incoming_phone_numbers = IncomingPhoneNumbersResource.new(@transport)
-      @notifications          = NotificationsResource.new(@transport)
-      @diagnostics            = DiagnosticsResource.new(@transport)
-      @messages               = MessagesResource.new(@transport)
-      @sip                    = SipResource.new(@transport)
-      @routes_v2              = RoutesV2Resource.new(@transport)
-      @voice_v1               = VoiceV1Resource.new(@transport)
-      @conversations_v1       = ConversationsV1Resource.new(conversations_transport)
-      @assistants_v1          = AssistantsV1Resource.new(@transport)
-      @messaging_v1           = MessagingV1Resource.new(messaging_transport)
-      @pricing                = PricingResource.new(@transport)
-      @accounts               = AccountsResource.new(@transport)
-      @outgoing_caller_ids    = OutgoingCallerIdsResource.new(@transport)
-      @exports                = ExportsResource.new(@transport)
-      @usage_records          = UsageRecordsResource.new(@transport)
-      @transcriptions         = TranscriptionsResource.new(@transport)
-      @monitor_alerts         = MonitorAlertsResource.new(@transport)
-      @keys                   = KeysResource.new(@transport)
+      product_transports = { conversations_v1: conversations_transport, messaging_v1: messaging_transport }
+      RESOURCES.each do |name, klass|
+        instance_variable_set("@#{name}", klass.new(product_transports.fetch(name, @transport)))
+      end
     end
 
     def account_sid
@@ -141,6 +148,28 @@ module VoiceML
 
     def base_url
       @transport.base_url
+    end
+
+    # Send an optional `Idempotency-Key` header on the POSTs made inside the
+    # block. Every `/2010-04-01` POST that declares the header carries it; other
+    # requests are unchanged. After a completed request returns a 2xx, 3xx or
+    # 4xx, the server can replay that response for up to 24 hours to a request
+    # with the same key and identical body; the same key with a different body
+    # answers 409 (code 20040, {VoiceML::ConflictError}). Use one key per
+    # logical operation. The header does not make POSTs retryable: the retry
+    # policy is unchanged.
+    #
+    # @example
+    #   client.with_idempotency_key(SecureRandom.uuid) do |c|
+    #     c.calls.create(to: '+14155550100', from: '+14155550101', url: 'https://example.com/h')
+    #   end
+    # @param key [String] non-empty, single line.
+    # @yieldparam client [VoiceML::Client] this client.
+    # @return the block's value.
+    def with_idempotency_key(key)
+      raise ArgumentError, 'with_idempotency_key requires a block' unless block_given?
+
+      @transport.with_idempotency_key(key) { yield self }
     end
 
     # Close SDK-managed idle connections. The client remains usable.

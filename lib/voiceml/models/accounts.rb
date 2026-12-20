@@ -36,6 +36,7 @@ module VoiceML
   # balance is account-scoped, not its own resource).
   class Balance
     include RawAttributes
+
     ATTRIBUTES = %w[account_sid balance currency].freeze
 
     attr_reader(*ATTRIBUTES.map(&:to_sym))
@@ -62,6 +63,7 @@ module VoiceML
   # appears in `inspect` / `to_s` output.
   class AccountWithKey
     include RawAttributes
+
     ATTRIBUTES = %w[
       sid api_key sip_username name phone_regions allow_cidr disabled
       stt_fs_vendor stt_http_url stt_http_token_set tts_http_url

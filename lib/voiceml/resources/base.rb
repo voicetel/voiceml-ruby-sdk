@@ -69,19 +69,21 @@ module VoiceML
       segment.to_s.b.gsub(/[^A-Za-z0-9\-._~]/) { |byte| format('%%%02X', byte.ord) }
     end
 
+    # Append each segment to `root`, percent-encoded as one RFC 3986 path
+    # segment (literal names such as `Messages` pass through unchanged).
+    def segment_path(root, *segments)
+      segments.reduce(root) { |path, segment| "#{path}/#{encode_path_segment(segment)}" }
+    end
+
     def page_url(link, absolute: false)
       base = URI.parse(@transport.base_url)
       uri = URI.parse(link)
       raise ArgumentError, 'expected an absolute next_page_url' if absolute && !uri.absolute?
 
       uri = URI.join("#{base.scheme}://#{base.authority}/", link) unless uri.absolute?
-      same_origin = uri.scheme == base.scheme && uri.host == base.host && uri.port == base.port && !uri.userinfo
-      unless same_origin
+      unless same_page_origin?(uri, base)
         canonical = canonical_page_origin
-        canonical_uri = URI.parse(canonical) unless canonical.nil?
-        canonical_alias = canonical_uri && uri.scheme == canonical_uri.scheme &&
-                          uri.host == canonical_uri.host && uri.port == canonical_uri.port && !uri.userinfo
-        unless canonical_alias
+        unless canonical && same_page_origin?(uri, URI.parse(canonical))
           raise ArgumentError, 'next page must stay on the configured product origin'
         end
 
@@ -94,12 +96,16 @@ module VoiceML
       raise ConnectionError.new("invalid next-page link: #{e.message}", status_code: 0)
     end
 
+    def same_page_origin?(uri, origin)
+      uri.scheme == origin.scheme && uri.host == origin.host && uri.port == origin.port && !uri.userinfo
+    end
+
     def canonical_page_origin
       class_name = self.class.name.to_s
       mapping = CANONICAL_PAGE_ORIGINS.find do |resource_prefix, _origin|
         class_name.start_with?("VoiceML::#{resource_prefix}")
       end
-      mapping && mapping.last
+      mapping&.last
     end
   end
 
@@ -153,6 +159,7 @@ module VoiceML
   # configured base, so credentials are never sent to a third-party host.
   module V1Pages
     include FieldMapping
+
     # Follow `meta.next_page_url` from a list envelope.
     #
     # @return [Object, nil] the next page's envelope (same class as the given

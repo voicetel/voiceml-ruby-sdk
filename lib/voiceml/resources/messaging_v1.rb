@@ -40,7 +40,9 @@ module VoiceML
       'SynchronousValidation' => :synchronous_validation,
       'ValidityPeriod' => :validity_period,
       'Usecase' => :usecase,
-      'UseInboundWebhookOnNumber' => :use_inbound_webhook_on_number
+      'UseInboundWebhookOnNumber' => :use_inbound_webhook_on_number,
+      # VoiceML extension: inbound webhooks carry OptOutType for keyword matches.
+      'AdvancedOptOut' => :advanced_opt_out
     }.freeze
 
     def initialize(transport)
@@ -54,9 +56,11 @@ module VoiceML
       )
     end
 
-    def list(page_size: nil)
+    def list(page_size: nil, page: nil, page_token: nil)
       params = {}
       params['PageSize'] = page_size unless page_size.nil?
+      params['Page'] = page unless page.nil?
+      params['PageToken'] = page_token unless page_token.nil?
       MessagingServiceList.new(@transport.request(:get, '/v1/Services', params: params))
     end
 
@@ -106,7 +110,8 @@ module VoiceML
     # @return [VoiceML::MessagingServicePhoneNumber]
     def fetch_phone_number(chat_service_sid, sid)
       MessagingServicePhoneNumber.from_hash(
-        @transport.request(:get, "/v1/Services/#{encode_path_segment(chat_service_sid)}/PhoneNumbers/#{encode_path_segment(sid)}")
+        @transport.request(:get,
+                           segment_path('/v1/Services', chat_service_sid, 'PhoneNumbers', sid))
       )
     end
 
@@ -114,7 +119,8 @@ module VoiceML
     #
     # @return [nil]
     def delete_phone_number(chat_service_sid, sid)
-      @transport.request(:delete, "/v1/Services/#{encode_path_segment(chat_service_sid)}/PhoneNumbers/#{encode_path_segment(sid)}")
+      @transport.request(:delete,
+                         segment_path('/v1/Services', chat_service_sid, 'PhoneNumbers', sid))
       nil
     end
   end

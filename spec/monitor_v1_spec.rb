@@ -5,7 +5,7 @@ require 'spec_helper'
 # Wire-shape tests for the final-spec additions: Monitor v1 Alerts
 # (`/v1/Alerts`), message delivery feedback, and account key rotation.
 RSpec.describe 'VoiceML final-spec surface — Monitor Alerts, feedback, key rotation' do
-  let(:account_sid) { 'AC' + ('f' * 32) }
+  let(:account_sid) { "AC#{'f' * 32}" }
   let(:api_key)     { 'secret-key-1234' }
   let(:client)      { VoiceML::Client.new(account_sid: account_sid, api_key: api_key) }
 
@@ -16,13 +16,13 @@ RSpec.describe 'VoiceML final-spec surface — Monitor Alerts, feedback, key rot
       url: url, page: 0, page_size: page_size, key: 'alerts' }
   end
 
-  let(:alert_sid) { 'NO' + ('a' * 32) }
+  let(:alert_sid) { "NO#{'a' * 32}" }
   let(:alert_body) do
     { sid: alert_sid, account_sid: account_sid, alert_text: 'HTTP retrieval failed',
       api_version: nil, error_code: '11200', log_level: 'error',
       more_info: 'https://voicetel.com/docs/errors/11200',
       request_method: 'POST', request_url: 'https://example.com/hook',
-      resource_sid: 'CA' + ('1' * 32), service_sid: nil,
+      resource_sid: "CA#{'1' * 32}", service_sid: nil,
       date_created: '2026-10-17T12:00:00Z', date_generated: '2026-10-17T12:00:00Z',
       date_updated: '2026-10-17T12:00:00Z', url: "#{base}/v1/Alerts/#{alert_sid}" }
   end
@@ -48,7 +48,7 @@ RSpec.describe 'VoiceML final-spec surface — Monitor Alerts, feedback, key rot
       expect(alert.sid).to eq(alert_sid)
       expect(alert.error_code).to eq('11200')
       expect(alert.log_level).to eq('error')
-      expect(alert.resource_sid).to eq('CA' + ('1' * 32))
+      expect(alert.resource_sid).to eq("CA#{'1' * 32}")
       expect(alert.api_version).to be_nil
       expect(listed.page_size).to eq(25)
       expect(stub).to have_been_requested
@@ -112,13 +112,15 @@ RSpec.describe 'VoiceML final-spec surface — Monitor Alerts, feedback, key rot
     end
 
     it 'follows a same-host next_page_url verbatim and stops after the last page' do
-      second_sid = 'NO' + ('b' * 32)
+      second_sid = "NO#{'b' * 32}"
       second_body = alert_body.merge(sid: second_sid)
       link = "#{base}/v1/Alerts?PageSize=1&PageToken=PTabc"
       page_one = stub_request(:get, "#{base}/v1/Alerts")
                  .with(query: { 'PageSize' => '1' })
                  .to_return(status: 200,
-                            body: { alerts: [alert_body], meta: meta(url: "#{base}/v1/Alerts?PageSize=1", next_page_url: link, page_size: 1) }.to_json,
+                            body: { alerts: [alert_body],
+                                    meta: meta(url: "#{base}/v1/Alerts?PageSize=1", next_page_url: link,
+                                               page_size: 1) }.to_json,
                             headers: { 'Content-Type' => 'application/json' })
       page_two = stub_request(:get, link)
                  .to_return(status: 200,
@@ -137,7 +139,8 @@ RSpec.describe 'VoiceML final-spec surface — Monitor Alerts, feedback, key rot
       stub_request(:get, "#{base}/v1/Alerts")
         .to_return(status: 200,
                    body: { alerts: [alert_body],
-                           meta: meta(url: "#{base}/v1/Alerts", next_page_url: 'https://evil.example.com/v1/Alerts') }.to_json,
+                           meta: meta(url: "#{base}/v1/Alerts",
+                                      next_page_url: 'https://evil.example.com/v1/Alerts') }.to_json,
                    headers: { 'Content-Type' => 'application/json' })
 
       page = client.monitor_alerts.list
@@ -147,7 +150,7 @@ RSpec.describe 'VoiceML final-spec surface — Monitor Alerts, feedback, key rot
   end
 
   describe 'Message delivery feedback' do
-    let(:message_sid) { 'SM' + ('2' * 32) }
+    let(:message_sid) { "SM#{'2' * 32}" }
 
     it 'posts Outcome as an exact form pair and decodes the echo' do
       feedback_url = "#{base}/2010-04-01/Accounts/#{account_sid}/Messages/#{message_sid}/Feedback.json"
@@ -159,7 +162,8 @@ RSpec.describe 'VoiceML final-spec surface — Monitor Alerts, feedback, key rot
                                 outcome: 'confirmed',
                                 date_created: 'Mon, 17 Oct 2026 12:00:00 +0000',
                                 date_updated: 'Mon, 17 Oct 2026 12:00:00 +0000',
-                                uri: "/2010-04-01/Accounts/#{account_sid}/Messages/#{message_sid}/Feedback.json" }.to_json,
+                                uri: "/2010-04-01/Accounts/#{account_sid}/Messages/#{message_sid}/" \
+                                     'Feedback.json' }.to_json,
                         headers: { 'Content-Type' => 'application/json' })
 
       feedback = client.messages.create_feedback(message_sid, outcome: 'confirmed')

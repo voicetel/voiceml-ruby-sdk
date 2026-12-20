@@ -33,7 +33,8 @@ module VoiceML
       'SmsApplicationSid'    => :sms_application_sid,
       'VoiceApplicationSid'  => :voice_application_sid,
       'StatusCallback'       => :status_callback,
-      'StatusCallbackMethod' => :status_callback_method
+      'StatusCallbackMethod' => :status_callback_method,
+      'VoiceCallerIdLookup'  => :voice_caller_id_lookup
     }.freeze
 
     UPDATE_FIELDS = {
@@ -48,16 +49,12 @@ module VoiceML
       'SmsApplicationSid'    => :sms_application_sid,
       'VoiceApplicationSid'  => :voice_application_sid,
       'StatusCallback'       => :status_callback,
-      'StatusCallbackMethod' => :status_callback_method
+      'StatusCallbackMethod' => :status_callback_method,
+      'VoiceCallerIdLookup'  => :voice_caller_id_lookup
     }.freeze
 
-    # The typed Local/Mobile/TollFree creates take a reduced body: only
-    # `PhoneNumber`, `VoiceUrl` and `VoiceMethod`.
-    CREATE_TYPED_FIELDS = {
-      'PhoneNumber' => :phone_number,
-      'VoiceUrl'    => :voice_url,
-      'VoiceMethod' => :voice_method
-    }.freeze
+    # The typed Local/Mobile/TollFree creates take the same body as `create`.
+    CREATE_TYPED_FIELDS = CREATE_FIELDS
 
     # List DIDs assigned to the authenticated tenant.
     #
@@ -100,13 +97,15 @@ module VoiceML
     #   inbound calls to this DID.
     # @param status_callback_method [String, nil] HTTP method for
     #   `status_callback` (`GET`/`POST`).
+    # @param voice_caller_id_lookup [Boolean, nil] look up the caller's CNAM
+    #   name on inbound calls.
     # @return [VoiceML::IncomingPhoneNumber]
     def create(phone_number:, voice_url: nil, voice_method: nil,
                voice_fallback_url: nil, voice_fallback_method: nil,
                sms_url: nil, sms_method: nil, sms_fallback_url: nil,
                sms_fallback_method: nil, sms_application_sid: nil,
                voice_application_sid: nil, status_callback: nil,
-               status_callback_method: nil)
+               status_callback_method: nil, voice_caller_id_lookup: nil)
       kwargs = {
         phone_number: phone_number,
         voice_url: voice_url, voice_method: voice_method,
@@ -115,7 +114,8 @@ module VoiceML
         sms_fallback_url: sms_fallback_url, sms_fallback_method: sms_fallback_method,
         sms_application_sid: sms_application_sid,
         voice_application_sid: voice_application_sid,
-        status_callback: status_callback, status_callback_method: status_callback_method
+        status_callback: status_callback, status_callback_method: status_callback_method,
+        voice_caller_id_lookup: voice_caller_id_lookup
       }
       IncomingPhoneNumber.from_hash(
         @transport.request(:post, path('IncomingPhoneNumbers'),

@@ -50,7 +50,7 @@ RSpec.describe 'concurrent use of one client', :network do
   it 'never hands one thread the response of another' do
     server, accept = start_echo_server
     port = server.addr[1]
-    client = VoiceML::Client.new(account_sid: 'AC' + 'a' * 32, api_key: 'k',
+    client = VoiceML::Client.new(account_sid: "AC#{'a' * 32}", api_key: 'k',
                                  base_url: "http://127.0.0.1:#{port}", max_retries: 0)
     mismatches = Queue.new
     errors = Queue.new
@@ -68,7 +68,9 @@ RSpec.describe 'concurrent use of one client', :network do
     workers.each(&:join)
 
     expect(errors.size).to eq(0), "errors: #{Array.new(errors.size) { errors.pop }.first(3)}"
-    expect(mismatches.size).to eq(0), "cross-thread responses: #{Array.new(mismatches.size) { mismatches.pop }.first(3)}"
+    expect(mismatches.size).to eq(0), "cross-thread responses: #{Array.new(mismatches.size) do
+      mismatches.pop
+    end.first(3)}"
   ensure
     accept.kill
     server.close unless server.closed?
