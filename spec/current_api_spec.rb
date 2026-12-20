@@ -303,8 +303,8 @@ RSpec.describe 'current OpenAPI operations and fields' do
       JSON.parse(File.read(File.join(__dir__, 'fixtures/voiceml-openapi.json')))
     end
 
-    it 'declares a nullable open category and open list filters in 0.9.8' do
-      expect(openapi.dig('info', 'version')).to eq('0.9.8')
+    it 'declares a nullable open category and open list filters in 0.9.9' do
+      expect(openapi.dig('info', 'version')).to eq('0.9.9')
       category = openapi.dig('components', 'schemas', 'UsageRecord', 'properties', 'category')
       expect(category['type']).to eq(%w[string null])
       expect(category).not_to have_key('enum')
