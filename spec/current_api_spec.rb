@@ -297,4 +297,61 @@ RSpec.describe 'current OpenAPI operations and fields' do
       expect(prefix_request).to have_been_requested.once
     end
   end
+
+  describe 'UsageRecord open categories' do
+    let(:openapi) do
+      JSON.parse(File.read(File.join(__dir__, 'fixtures/voiceml-openapi.json')))
+    end
+
+    it 'declares a nullable open category and open list filters in 0.9.7' do
+      expect(openapi.dig('info', 'version')).to eq('0.9.7')
+      category = openapi.dig('components', 'schemas', 'UsageRecord', 'properties', 'category')
+      expect(category['type']).to eq(%w[string null])
+      expect(category).not_to have_key('enum')
+
+      category_params = openapi['paths'].flat_map do |path, item|
+        next [] unless path.include?('/Usage/Records')
+
+        operation = item.fetch('get')
+        (item.fetch('parameters', []) + operation.fetch('parameters', [])).select do |param|
+          param['name'] == 'Category' && param['in'] == 'query'
+        end
+      end
+      expect(category_params.length).to eq(9)
+      category_params.each do |param|
+        expect(param['schema']).to eq('type' => 'string')
+      end
+    end
+
+    it 'decodes current, future, and null categories without coercion' do
+      ['calleridlookups', 'sms-inbound-shortcode', 'future-category', nil].each do |category|
+        record = VoiceML::UsageRecord.from_hash('category' => category)
+        expect(record.category).to eq(category)
+      end
+    end
+
+    it 'sends open Category filters on root and windowed lists' do
+      root_path = accounts_path('Usage', 'Records')
+      window_path = accounts_path('Usage', 'Records', 'AllTime')
+      root_request = stub_request(:get, "#{base_url}#{root_path}")
+                     .with(query: { 'Category' => 'calleridlookups' })
+                     .to_return(status: 200,
+                                body: { usage_records: [{ category: 'calleridlookups' }], uri: root_path }.to_json,
+                                headers: json_headers)
+      window_request = stub_request(:get, "#{base_url}#{window_path}")
+                       .with(query: { 'Category' => 'sms-inbound-shortcode' })
+                       .to_return(status: 200,
+                                  body: { usage_records: [{ category: 'sms-inbound-shortcode' }],
+                                          uri: window_path }.to_json,
+                                  headers: json_headers)
+
+      root = client.usage_records.list(category: 'calleridlookups')
+      window = client.usage_records.list_all_time(category: 'sms-inbound-shortcode')
+
+      expect(root.usage_records.first.category).to eq('calleridlookups')
+      expect(window.usage_records.first.category).to eq('sms-inbound-shortcode')
+      expect(root_request).to have_been_requested.once
+      expect(window_request).to have_been_requested.once
+    end
+  end
 end
