@@ -40,7 +40,7 @@ The official Ruby client for the [VoiceML REST API](https://voicetel.com/docs/ap
 - **HTTP Basic auth** with `AccountSid:ApiKey` — exactly what the Twilio Ruby SDK uses, so existing credentials work unchanged. Accepts the `auth_token:` keyword as an alias for migration-compatible drop-in.
 - **Structured exception hierarchy** — `RateLimitError`, `AuthenticationError`, `NotFoundError`, etc. all subclasses of `VoiceML::ApiError` you can rescue broadly or narrowly.
 
-### 📞 Complete API Coverage
+### 📞 API Resources
 - **Calls** — originate, fetch, terminate, update + per-call recordings, streams, siprec, transcriptions, notifications, events, and the `/Calls/{sid}/Payments` lifecycle (Pay TwiML companion).
 - **Conferences** — list, fetch, update (announce, end), plus participants (create with recording and answering-machine detection; mute / hold / announce / kick) and conference-scoped recordings.
 - **Queues** — create, list, update, delete, peek, dequeue (front or specific member).
@@ -61,7 +61,7 @@ The official Ruby client for the [VoiceML REST API](https://voicetel.com/docs/ap
 VoiceML mirrors Twilio's product-per-subdomain model. The whole `conversations_v1` group is routed to `conversations.voicetel.com` and `messaging_v1` to `messaging.voicetel.com`, while everything else stays on the default `voiceml.voicetel.com`. These hosts are derived automatically from `base_url`; a non-`voicetel.com` base (e.g. a self-hosted instance) keeps every product on that single host. Override per product with `messaging_base_url:` / `conversations_base_url:` on the client constructor.
 
 ### 🧪 Tested
-- **532 examples** with mocked HTTP layer (`webmock`) covering every resource and pagination edge cases — spec drift gets caught at parse time.
+- **Verified source snapshot:** at [`ce8d39e`](https://github.com/voicetel/voiceml-ruby-sdk/commit/ce8d39e752110fcd9a3d11bcbfbd6b2cd9aa11aa), **532 examples** pass with mocked HTTP (`webmock`), including **346/346 contract operations** against the vendored OpenAPI 0.9.8 document and **229/229 offline fixtures** (224 successful responses plus 5 error responses). The five error fixtures are not complete error coverage, and these offline results do not establish live runtime parity.
 - Integration smoke spec gated by env vars — safe for CI.
 
 ### 📦 Clean Distribution
