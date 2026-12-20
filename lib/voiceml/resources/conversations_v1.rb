@@ -31,6 +31,7 @@ module VoiceML
   class ConversationsV1ConversationsResource
     include V1Pages
     include FieldMapping
+
     CONVERSATION_FIELDS = {
       'FriendlyName' => :friendly_name,
       'UniqueName' => :unique_name,
@@ -122,7 +123,8 @@ module VoiceML
 
     def update(sid, **kwargs)
       ConversationsV1Conversation.from_hash(
-        @transport.request(:post, "/v1/Conversations/#{encode_path_segment(sid)}", form: form_params(UPDATE_FIELDS, kwargs))
+        @transport.request(:post, "/v1/Conversations/#{encode_path_segment(sid)}",
+                           form: form_params(UPDATE_FIELDS, kwargs))
       )
     end
 
@@ -151,19 +153,21 @@ module VoiceML
 
     def fetch_message(conversation_sid, message_sid)
       ConversationsV1ConversationMessage.from_hash(
-        @transport.request(:get, "/v1/Conversations/#{encode_path_segment(conversation_sid)}/Messages/#{encode_path_segment(message_sid)}")
+        @transport.request(:get,
+                           segment_path('/v1/Conversations', conversation_sid, 'Messages', message_sid))
       )
     end
 
     def update_message(conversation_sid, message_sid, **kwargs)
       ConversationsV1ConversationMessage.from_hash(
-        @transport.request(:post, "/v1/Conversations/#{encode_path_segment(conversation_sid)}/Messages/#{encode_path_segment(message_sid)}",
+        @transport.request(:post, segment_path('/v1/Conversations', conversation_sid, 'Messages', message_sid),
                            form: form_params(MESSAGE_UPDATE_FIELDS, kwargs))
       )
     end
 
     def delete_message(conversation_sid, message_sid)
-      @transport.request(:delete, "/v1/Conversations/#{encode_path_segment(conversation_sid)}/Messages/#{encode_path_segment(message_sid)}")
+      @transport.request(:delete,
+                         segment_path('/v1/Conversations', conversation_sid, 'Messages', message_sid))
       nil
     end
 
@@ -174,14 +178,17 @@ module VoiceML
       params['Page'] = page unless page.nil?
       params['PageToken'] = page_token unless page_token.nil?
       ConversationsV1ConversationMessageReceiptList.new(
-        @transport.request(:get, "/v1/Conversations/#{encode_path_segment(conversation_sid)}/Messages/#{encode_path_segment(message_sid)}/Receipts",
+        @transport.request(:get,
+                           segment_path('/v1/Conversations', conversation_sid, 'Messages', message_sid, 'Receipts'),
                            params: params)
       )
     end
 
     def fetch_message_receipt(conversation_sid, message_sid, sid)
       ConversationsV1ConversationMessageReceipt.from_hash(
-        @transport.request(:get, "/v1/Conversations/#{encode_path_segment(conversation_sid)}/Messages/#{encode_path_segment(message_sid)}/Receipts/#{encode_path_segment(sid)}")
+        @transport.request(:get,
+                           segment_path('/v1/Conversations', conversation_sid, 'Messages', message_sid, 'Receipts',
+                                        sid))
       )
     end
 
@@ -192,7 +199,8 @@ module VoiceML
       params['Page'] = page unless page.nil?
       params['PageToken'] = page_token unless page_token.nil?
       ConversationsV1ConversationParticipantList.new(
-        @transport.request(:get, "/v1/Conversations/#{encode_path_segment(conversation_sid)}/Participants", params: params)
+        @transport.request(:get, "/v1/Conversations/#{encode_path_segment(conversation_sid)}/Participants",
+                           params: params)
       )
     end
 
@@ -205,19 +213,21 @@ module VoiceML
 
     def fetch_participant(conversation_sid, participant_sid)
       ConversationsV1ConversationParticipant.from_hash(
-        @transport.request(:get, "/v1/Conversations/#{encode_path_segment(conversation_sid)}/Participants/#{encode_path_segment(participant_sid)}")
+        @transport.request(:get,
+                           segment_path('/v1/Conversations', conversation_sid, 'Participants', participant_sid))
       )
     end
 
     def update_participant(conversation_sid, participant_sid, **kwargs)
       ConversationsV1ConversationParticipant.from_hash(
-        @transport.request(:post, "/v1/Conversations/#{encode_path_segment(conversation_sid)}/Participants/#{encode_path_segment(participant_sid)}",
+        @transport.request(:post, segment_path('/v1/Conversations', conversation_sid, 'Participants', participant_sid),
                            form: form_params(PARTICIPANT_UPDATE_FIELDS, kwargs))
       )
     end
 
     def delete_participant(conversation_sid, participant_sid)
-      @transport.request(:delete, "/v1/Conversations/#{encode_path_segment(conversation_sid)}/Participants/#{encode_path_segment(participant_sid)}")
+      @transport.request(:delete,
+                         segment_path('/v1/Conversations', conversation_sid, 'Participants', participant_sid))
       nil
     end
 
@@ -242,22 +252,23 @@ module VoiceML
 
     def fetch_webhook(conversation_sid, webhook_sid)
       ConversationsV1ConversationScopedWebhook.from_hash(
-        @transport.request(:get, "/v1/Conversations/#{encode_path_segment(conversation_sid)}/Webhooks/#{encode_path_segment(webhook_sid)}")
+        @transport.request(:get,
+                           segment_path('/v1/Conversations', conversation_sid, 'Webhooks', webhook_sid))
       )
     end
 
     def update_webhook(conversation_sid, webhook_sid, **kwargs)
       ConversationsV1ConversationScopedWebhook.from_hash(
-        @transport.request(:post, "/v1/Conversations/#{encode_path_segment(conversation_sid)}/Webhooks/#{encode_path_segment(webhook_sid)}",
+        @transport.request(:post, segment_path('/v1/Conversations', conversation_sid, 'Webhooks', webhook_sid),
                            form: form_params(WEBHOOK_UPDATE_FIELDS, kwargs))
       )
     end
 
     def delete_webhook(conversation_sid, webhook_sid)
-      @transport.request(:delete, "/v1/Conversations/#{encode_path_segment(conversation_sid)}/Webhooks/#{encode_path_segment(webhook_sid)}")
+      @transport.request(:delete,
+                         segment_path('/v1/Conversations', conversation_sid, 'Webhooks', webhook_sid))
       nil
     end
-
   end
 
   # ============================================================================
@@ -266,6 +277,7 @@ module VoiceML
   class ConversationsV1RolesResource
     include V1Pages
     include FieldMapping
+
     def initialize(transport)
       @transport = transport
     end
@@ -304,6 +316,7 @@ module VoiceML
   class ConversationsV1UsersResource
     include V1Pages
     include FieldMapping
+
     USER_FIELDS = {
       'Identity' => :identity,
       'FriendlyName' => :friendly_name,
@@ -346,7 +359,8 @@ module VoiceML
 
     def update(sid, **kwargs)
       ConversationsV1User.from_hash(
-        @transport.request(:post, "/v1/Users/#{encode_path_segment(sid)}", form: form_params(USER_UPDATE_FIELDS, kwargs))
+        @transport.request(:post, "/v1/Users/#{encode_path_segment(sid)}",
+                           form: form_params(USER_UPDATE_FIELDS, kwargs))
       )
     end
 
@@ -368,22 +382,23 @@ module VoiceML
 
     def fetch_user_conversation(user_sid, conversation_sid)
       ConversationsV1UserConversation.from_hash(
-        @transport.request(:get, "/v1/Users/#{encode_path_segment(user_sid)}/Conversations/#{encode_path_segment(conversation_sid)}")
+        @transport.request(:get,
+                           segment_path('/v1/Users', user_sid, 'Conversations', conversation_sid))
       )
     end
 
     def update_user_conversation(user_sid, conversation_sid, **kwargs)
       ConversationsV1UserConversation.from_hash(
-        @transport.request(:post, "/v1/Users/#{encode_path_segment(user_sid)}/Conversations/#{encode_path_segment(conversation_sid)}",
+        @transport.request(:post, segment_path('/v1/Users', user_sid, 'Conversations', conversation_sid),
                            form: form_params(USER_CONVERSATION_UPDATE_FIELDS, kwargs))
       )
     end
 
     def delete_user_conversation(user_sid, conversation_sid)
-      @transport.request(:delete, "/v1/Users/#{encode_path_segment(user_sid)}/Conversations/#{encode_path_segment(conversation_sid)}")
+      @transport.request(:delete,
+                         segment_path('/v1/Users', user_sid, 'Conversations', conversation_sid))
       nil
     end
-
   end
 
   # ============================================================================
@@ -392,6 +407,7 @@ module VoiceML
   class ConversationsV1CredentialsResource
     include V1Pages
     include FieldMapping
+
     CREDENTIAL_FIELDS = {
       'Type' => :type,
       'FriendlyName' => :friendly_name,
@@ -427,7 +443,8 @@ module VoiceML
 
     def update(sid, **kwargs)
       ConversationsV1Credential.from_hash(
-        @transport.request(:post, "/v1/Credentials/#{encode_path_segment(sid)}", form: form_params(CREDENTIAL_FIELDS, kwargs))
+        @transport.request(:post, "/v1/Credentials/#{encode_path_segment(sid)}",
+                           form: form_params(CREDENTIAL_FIELDS, kwargs))
       )
     end
 
@@ -435,7 +452,6 @@ module VoiceML
       @transport.request(:delete, "/v1/Credentials/#{encode_path_segment(sid)}")
       nil
     end
-
   end
 
   # ============================================================================
@@ -444,6 +460,7 @@ module VoiceML
   class ConversationsV1ConfigurationResource
     include V1Pages
     include FieldMapping
+
     CONFIG_FIELDS = {
       'DefaultChatServiceSid' => :default_chat_service_sid,
       'DefaultMessagingServiceSid' => :default_messaging_service_sid,
@@ -522,12 +539,14 @@ module VoiceML
     end
 
     def fetch_address(sid)
-      ConversationsV1ConfigAddress.from_hash(@transport.request(:get, "/v1/Configuration/Addresses/#{encode_path_segment(sid)}"))
+      ConversationsV1ConfigAddress.from_hash(@transport.request(:get,
+                                                                segment_path('/v1/Configuration/Addresses', sid)))
     end
 
     def update_address(sid, **kwargs)
       ConversationsV1ConfigAddress.from_hash(
-        @transport.request(:post, "/v1/Configuration/Addresses/#{encode_path_segment(sid)}", form: form_params(ADDRESS_UPDATE_FIELDS, kwargs))
+        @transport.request(:post, "/v1/Configuration/Addresses/#{encode_path_segment(sid)}",
+                           form: form_params(ADDRESS_UPDATE_FIELDS, kwargs))
       )
     end
 
@@ -535,7 +554,6 @@ module VoiceML
       @transport.request(:delete, "/v1/Configuration/Addresses/#{encode_path_segment(sid)}")
       nil
     end
-
   end
 
   # ============================================================================
@@ -544,6 +562,7 @@ module VoiceML
   class ConversationsV1ParticipantConversationsResource
     include V1Pages
     include FieldMapping
+
     def initialize(transport)
       @transport = transport
     end
@@ -567,6 +586,7 @@ module VoiceML
   class ConversationsV1ConversationWithParticipantsResource
     include V1Pages
     include FieldMapping
+
     FIELDS = {
       'FriendlyName' => :friendly_name,
       'UniqueName' => :unique_name,
@@ -597,6 +617,7 @@ module VoiceML
   class ConversationsV1ServicesResource
     include V1Pages
     include FieldMapping
+
     SERVICE_CONVERSATION_FIELDS = {
       'FriendlyName' => :friendly_name,
       'UniqueName' => :unique_name,
@@ -658,7 +679,8 @@ module VoiceML
     end
 
     def fetch(chat_service_sid)
-      ConversationsV1Service.from_hash(@transport.request(:get, "/v1/Services/#{encode_path_segment(chat_service_sid)}"))
+      ConversationsV1Service.from_hash(@transport.request(:get,
+                                                          "/v1/Services/#{encode_path_segment(chat_service_sid)}"))
     end
 
     def delete(chat_service_sid)
@@ -686,19 +708,21 @@ module VoiceML
 
     def fetch_conversation(chat_service_sid, conversation_sid)
       ConversationsV1ServiceConversation.from_hash(
-        @transport.request(:get, "/v1/Services/#{encode_path_segment(chat_service_sid)}/Conversations/#{encode_path_segment(conversation_sid)}")
+        @transport.request(:get,
+                           segment_path('/v1/Services', chat_service_sid, 'Conversations', conversation_sid))
       )
     end
 
     def update_conversation(chat_service_sid, conversation_sid, **kwargs)
       ConversationsV1ServiceConversation.from_hash(
-        @transport.request(:post, "/v1/Services/#{encode_path_segment(chat_service_sid)}/Conversations/#{encode_path_segment(conversation_sid)}",
+        @transport.request(:post, segment_path('/v1/Services', chat_service_sid, 'Conversations', conversation_sid),
                            form: form_params(SERVICE_CONVERSATION_UPDATE_FIELDS, kwargs))
       )
     end
 
     def delete_conversation(chat_service_sid, conversation_sid)
-      @transport.request(:delete, "/v1/Services/#{encode_path_segment(chat_service_sid)}/Conversations/#{encode_path_segment(conversation_sid)}")
+      @transport.request(:delete,
+                         segment_path('/v1/Services', chat_service_sid, 'Conversations', conversation_sid))
       nil
     end
 
@@ -708,7 +732,6 @@ module VoiceML
     def scope(chat_service_sid)
       ConversationsV1ServiceScopeResource.new(@transport, chat_service_sid)
     end
-
   end
 
   # ============================================================================
@@ -719,6 +742,7 @@ module VoiceML
   class ConversationsV1ServiceScopeResource
     include V1Pages
     include FieldMapping
+
     CONVERSATION_FIELDS = {
       'FriendlyName' => :friendly_name,
       'UniqueName' => :unique_name,
@@ -894,19 +918,21 @@ module VoiceML
 
     def fetch_message(conversation_sid, message_sid)
       ConversationsV1ServiceConversationMessage.from_hash(
-        @transport.request(:get, "#{conv_root}/#{encode_path_segment(conversation_sid)}/Messages/#{encode_path_segment(message_sid)}")
+        @transport.request(:get,
+                           segment_path(conv_root, conversation_sid, 'Messages', message_sid))
       )
     end
 
     def update_message(conversation_sid, message_sid, **kwargs)
       ConversationsV1ServiceConversationMessage.from_hash(
-        @transport.request(:post, "#{conv_root}/#{encode_path_segment(conversation_sid)}/Messages/#{encode_path_segment(message_sid)}",
+        @transport.request(:post, segment_path(conv_root, conversation_sid, 'Messages', message_sid),
                            form: form_params(MESSAGE_UPDATE_FIELDS, kwargs))
       )
     end
 
     def delete_message(conversation_sid, message_sid)
-      @transport.request(:delete, "#{conv_root}/#{encode_path_segment(conversation_sid)}/Messages/#{encode_path_segment(message_sid)}")
+      @transport.request(:delete,
+                         segment_path(conv_root, conversation_sid, 'Messages', message_sid))
       nil
     end
 
@@ -918,7 +944,7 @@ module VoiceML
       params['PageToken'] = page_token unless page_token.nil?
       ConversationsV1ServiceConversationMessageReceiptList.new(
         @transport.request(:get,
-                           "#{conv_root}/#{encode_path_segment(conversation_sid)}/Messages/#{encode_path_segment(message_sid)}/Receipts",
+                           segment_path(conv_root, conversation_sid, 'Messages', message_sid, 'Receipts'),
                            params: params)
       )
     end
@@ -926,7 +952,7 @@ module VoiceML
     def fetch_message_receipt(conversation_sid, message_sid, sid)
       ConversationsV1ServiceConversationMessageReceipt.from_hash(
         @transport.request(:get,
-                           "#{conv_root}/#{encode_path_segment(conversation_sid)}/Messages/#{encode_path_segment(message_sid)}/Receipts/#{encode_path_segment(sid)}")
+                           segment_path(conv_root, conversation_sid, 'Messages', message_sid, 'Receipts', sid))
       )
     end
 
@@ -950,19 +976,21 @@ module VoiceML
 
     def fetch_participant(conversation_sid, participant_sid)
       ConversationsV1ServiceConversationParticipant.from_hash(
-        @transport.request(:get, "#{conv_root}/#{encode_path_segment(conversation_sid)}/Participants/#{encode_path_segment(participant_sid)}")
+        @transport.request(:get,
+                           segment_path(conv_root, conversation_sid, 'Participants', participant_sid))
       )
     end
 
     def update_participant(conversation_sid, participant_sid, **kwargs)
       ConversationsV1ServiceConversationParticipant.from_hash(
-        @transport.request(:post, "#{conv_root}/#{encode_path_segment(conversation_sid)}/Participants/#{encode_path_segment(participant_sid)}",
+        @transport.request(:post, segment_path(conv_root, conversation_sid, 'Participants', participant_sid),
                            form: form_params(PARTICIPANT_UPDATE_FIELDS, kwargs))
       )
     end
 
     def delete_participant(conversation_sid, participant_sid)
-      @transport.request(:delete, "#{conv_root}/#{encode_path_segment(conversation_sid)}/Participants/#{encode_path_segment(participant_sid)}")
+      @transport.request(:delete,
+                         segment_path(conv_root, conversation_sid, 'Participants', participant_sid))
       nil
     end
 
@@ -987,19 +1015,21 @@ module VoiceML
 
     def fetch_webhook(conversation_sid, webhook_sid)
       ConversationsV1ServiceConversationScopedWebhook.from_hash(
-        @transport.request(:get, "#{conv_root}/#{encode_path_segment(conversation_sid)}/Webhooks/#{encode_path_segment(webhook_sid)}")
+        @transport.request(:get,
+                           segment_path(conv_root, conversation_sid, 'Webhooks', webhook_sid))
       )
     end
 
     def update_webhook(conversation_sid, webhook_sid, **kwargs)
       ConversationsV1ServiceConversationScopedWebhook.from_hash(
-        @transport.request(:post, "#{conv_root}/#{encode_path_segment(conversation_sid)}/Webhooks/#{encode_path_segment(webhook_sid)}",
+        @transport.request(:post, segment_path(conv_root, conversation_sid, 'Webhooks', webhook_sid),
                            form: form_params(WEBHOOK_UPDATE_FIELDS, kwargs))
       )
     end
 
     def delete_webhook(conversation_sid, webhook_sid)
-      @transport.request(:delete, "#{conv_root}/#{encode_path_segment(conversation_sid)}/Webhooks/#{encode_path_segment(webhook_sid)}")
+      @transport.request(:delete,
+                         segment_path(conv_root, conversation_sid, 'Webhooks', webhook_sid))
       nil
     end
 

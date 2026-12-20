@@ -12,15 +12,15 @@ module VoiceML
   # and delete.
   class RecordingsResource < BaseResource
     LIST_FIELDS = {
-      'DateCreated'   => :date_created,
-      'DateCreated<'  => :date_created_lt,
-      'DateCreated>'  => :date_created_gt,
-      'CallSid'       => :call_sid,
+      'DateCreated' => :date_created,
+      'DateCreated<' => :date_created_lt,
+      'DateCreated>' => :date_created_gt,
+      'CallSid' => :call_sid,
       'ConferenceSid' => :conference_sid,
       'IncludeSoftDeleted' => :include_soft_deleted,
-      'Page'          => :page,
-      'PageSize'      => :page_size,
-      'PageToken'     => :page_token
+      'Page' => :page,
+      'PageSize' => :page_size,
+      'PageToken' => :page_token
     }.freeze
 
     GET_FIELDS = {
@@ -45,10 +45,10 @@ module VoiceML
 
     # @yield [VoiceML::Recording]
     # @return [Enumerator<VoiceML::Recording>] when no block given
-    def each(**kwargs, &block)
-      return enum_for(:each, **kwargs) unless block
+    def each(**, &block)
+      return enum_for(:each, **) unless block
 
-      page = list(**kwargs)
+      page = list(**)
       loop do
         page.recordings.each(&block)
         nxt = next_page(page)

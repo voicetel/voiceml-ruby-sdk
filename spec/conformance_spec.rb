@@ -216,14 +216,14 @@ CONFORMANCE_TARGETS = {
 ERROR_FIXTURES = {
   'ListCall/validationAfterSid' => {
     status: 400,
-    code: 20001,
+    code: 20_001,
     message: 'The CallSid you supplied for AfterSid is invalid: garbage',
     more_info: 'https://www.twilio.com/docs/errors/20001',
     headers: { 'Content-Type' => 'application/json;charset=utf-8' }
   },
   'ListCall/authenticationMissing' => {
     status: 401,
-    code: 20003,
+    code: 20_003,
     message: 'Authentication Error - No credentials provided',
     more_info: 'https://www.twilio.com/docs/errors/20003',
     headers: {
@@ -234,21 +234,21 @@ ERROR_FIXTURES = {
   },
   'CreateParticipant/conflictWhisperParticipantMissing' => {
     status: 409,
-    code: 16028,
+    code: 16_028,
     message: 'Participant to be whispered is not present in the conference',
     more_info: 'https://www.twilio.com/docs/errors/16028',
     headers: { 'Content-Type' => 'application/json;charset=utf-8' }
   },
   'voice.v1.ipRecords.create/authorizationClaimRefused' => {
     status: 403,
-    code: 20003,
+    code: 20_003,
     message: 'Not authorized to claim the specified IP address or CIDR block',
     more_info: 'https://www.twilio.com/docs/errors/20003',
     headers: { 'Content-Type' => 'application/json;charset=utf-8' }
   },
   'FetchRecording/notFound' => {
     status: 404,
-    code: 20404,
+    code: 20_404,
     message: 'The requested resource /2010-04-01/Accounts/<account>/Recordings/<RE#1>.json was not found',
     more_info: 'https://www.twilio.com/docs/errors/20404',
     headers: { 'Content-Type' => 'application/json;charset=utf-8' }
@@ -256,7 +256,7 @@ ERROR_FIXTURES = {
 }.freeze
 
 def load_conformance_entries
-  root = ENV[FIXTURES_ENV]
+  root = ENV.fetch(FIXTURES_ENV, nil)
   return [] if root.nil? || root.empty?
 
   index_path = File.join(root, 'index.json')

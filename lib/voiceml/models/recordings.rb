@@ -6,6 +6,7 @@ module VoiceML
   # A Twilio-compatible Recording resource.
   class Recording
     include RawAttributes
+
     ATTRIBUTES = %w[
       sid account_sid call_sid conference_sid status source channels
       duration api_version uri date_created date_updated start_time

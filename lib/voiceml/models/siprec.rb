@@ -8,6 +8,7 @@ module VoiceML
   # are the live operations; the list/fetch GETs were removed from the API.
   class SiprecSession
     include RawAttributes
+
     ATTRIBUTES = %w[
       sid account_sid call_sid name status api_version uri
       date_created date_updated

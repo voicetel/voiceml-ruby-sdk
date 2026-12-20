@@ -11,6 +11,7 @@ module VoiceML
   # `response_body`, `response_headers`).
   class MonitorAlert
     include RawAttributes
+
     ATTRIBUTES = %w[
       sid account_sid alert_text api_version error_code log_level more_info
       request_method request_url request_headers request_variables

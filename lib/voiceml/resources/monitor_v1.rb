@@ -47,10 +47,10 @@ module VoiceML
     #
     # @yield [VoiceML::MonitorAlert]
     # @return [Enumerator<VoiceML::MonitorAlert>] when no block given
-    def each(**kwargs, &block)
-      return enum_for(:each, **kwargs) unless block
+    def each(**, &block)
+      return enum_for(:each, **) unless block
 
-      page = list(**kwargs)
+      page = list(**)
       loop do
         page.alerts.each(&block)
         nxt = next_page(page)

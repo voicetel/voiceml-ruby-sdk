@@ -6,6 +6,7 @@ module VoiceML
   # One usage bucket from `GET /Usage/Records[/{Window}]`.
   class UsageRecord
     include RawAttributes
+
     ATTRIBUTES = %w[
       account_sid api_version as_of category count count_unit description
       end_date price price_unit start_date subresource_uris uri usage usage_unit

@@ -75,7 +75,7 @@ RSpec.describe 'voiceml-ruby v0.6.3' do
     it 'sends StartTime/EndTime Twilio wire names' do
       client = VoiceML::Client.new(account_sid: ACCOUNT_SID, api_key: API_KEY)
 
-      stub_request(:get, %r{#{Regexp.escape(base_url)}#{Regexp.escape(accounts_path('Calls'))}})
+      stub_request(:get, /#{Regexp.escape(base_url)}#{Regexp.escape(accounts_path('Calls'))}/)
         .with(query: hash_including(
           'StartTime' => '2025-06-01',
           'StartTime<' => '2025-06-15',

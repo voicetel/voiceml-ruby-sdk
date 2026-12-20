@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 require 'spec_helper'
-require 'set'
 
 # Discovers endpoint methods from the actual public resource graph, including
 # the bound Assistant/Knowledge/Session and Conversation Service factories.
@@ -30,7 +29,8 @@ module PublicContract
         params = (item.fetch('parameters', []) + operation.fetch('parameters', [])).map { |p| resolve(p, spec) }
         content = resolve(operation.fetch('requestBody', {}), spec).fetch('content', {})
         bodies = content.transform_values { |media| resolve(media.fetch('schema', {}), spec) }
-        regex = Regexp.new('\A' + path.split(/(\{[^}]+\})/).map { |s| s.start_with?('{') ? '[^/]+' : Regexp.escape(s) }.join + '\z')
+        pattern = path.split(/(\{[^}]+\})/).map { |s| s.start_with?('{') ? '[^/]+' : Regexp.escape(s) }.join
+        regex = Regexp.new("\\A#{pattern}\\z")
         { path: path, verb: verb.upcase, operation: operation, params: params, bodies: bodies, regex: regex }
       end
     end
@@ -71,61 +71,80 @@ module PublicContract
     bound = object.method(method)
     takes_block = bound.parameters.any? { |kind, _| %i[block blockreq].include?(kind) }
     loop do
-      if takes_block
-        return object.public_send(method, *args, **kwargs) { |_item| }
-      end
+      return object.public_send(method, *args, **kwargs) { |_item| nil } if takes_block
+
       return object.public_send(method, *args, **kwargs)
     rescue ArgumentError => e
       unknown = e.message[/\Aunknown keyword\(s\): (.*?);/, 1]
       raise unless unknown
 
       keys = unknown.scan(/:([a-z_][a-z_0-9]*)/).flatten.map(&:to_sym)
-      raise if keys.empty? || (keys & kwargs.keys).empty?
+      raise if keys.empty? || !keys.intersect?(kwargs.keys)
 
-      kwargs = kwargs.reject { |key, _value| keys.include?(key) }
+      kwargs = kwargs.except(*keys)
     end
   end
 
-  def walk(client, values)
+  def walk(client, values, &)
     queue = [['client', client]]
     seen = Set.new
     until queue.empty?
       label, object = queue.shift
       next unless seen.add?(object.object_id)
 
-      object.instance_variables.each do |ivar|
-        child = object.instance_variable_get(ivar)
-        queue << ["#{label}.#{ivar.to_s.delete_prefix('@')}", child] if resource?(child)
-      end
+      queue.concat(child_resources(label, object))
       next if object.equal?(client)
 
-      object.class.public_instance_methods(false).sort.each do |name|
-        next if %i[inspect to_s].include?(name)
+      walk_methods(label, object, values, queue, &)
+    end
+  end
 
-        method = object.method(name)
-        parameters = method.parameters
-        # No-argument accessors are already represented by the object graph.
-        next if parameters.empty? && object.instance_variable_defined?("@#{name}") && resource?(object.instance_variable_get("@#{name}"))
+  def child_resources(label, object)
+    object.instance_variables.filter_map do |ivar|
+      child = object.instance_variable_get(ivar)
+      ["#{label}.#{ivar.to_s.delete_prefix('@')}", child] if resource?(child)
+    end
+  end
 
-        args = parameters.filter_map.with_index { |(type, _key), index| "P#{index}" if type == :req }
-        keywords = parameters.each_with_object({}) do |(type, key), out|
-          out[key] = values.fetch(key, 'value') if %i[keyreq key].include?(type)
-        end
-        keywords.merge!(values) if parameters.any? { |type, _key| type == :keyrest }
-        variants = [args]
-        # Optional positional identifiers bind factory scopes and account SIDs.
-        variants << args + ['P0'] if parameters.any? { |type, key| type == :opt && key != :payload }
-        variants.each do |positional|
-          yield "#{label}.#{name}"
-          begin
-            result = invoke(object, name, positional, keywords)
-            queue << ["#{label}.#{name}(#{positional.join(',')})", result] if resource?(result)
-          rescue Captured
-            # Expected: capture stops before any request can reach the network.
-          end
+  def walk_methods(label, object, values, queue)
+    object.class.public_instance_methods(false).sort.each do |name|
+      next if %i[inspect to_s].include?(name) || resource_accessor?(object, name)
+
+      parameters = object.method(name).parameters
+      keywords = keyword_inputs(parameters, values)
+      positional_variants(parameters).each do |positional|
+        yield "#{label}.#{name}"
+        begin
+          result = invoke(object, name, positional, keywords)
+          queue << ["#{label}.#{name}(#{positional.join(',')})", result] if resource?(result)
+        rescue Captured
+          # Expected: capture stops before any request can reach the network.
         end
       end
     end
+  end
+
+  # No-argument accessors are already represented by the object graph.
+  def resource_accessor?(object, name)
+    ivar = "@#{name}"
+    object.method(name).parameters.empty? && object.instance_variable_defined?(ivar) &&
+      resource?(object.instance_variable_get(ivar))
+  end
+
+  def keyword_inputs(parameters, values)
+    keywords = parameters.each_with_object({}) do |(type, key), out|
+      out[key] = values.fetch(key, 'value') if %i[keyreq key].include?(type)
+    end
+    keywords.merge!(values) if parameters.any? { |type, _key| type == :keyrest }
+    keywords
+  end
+
+  # Optional positional identifiers bind factory scopes and account SIDs.
+  def positional_variants(parameters)
+    args = parameters.filter_map.with_index { |(type, _key), index| "P#{index}" if type == :req }
+    variants = [args]
+    variants << (args + ['P0']) if parameters.any? { |type, key| type == :opt && key != :payload }
+    variants
   end
 end
 
@@ -155,11 +174,13 @@ RSpec.describe 'vendored public OpenAPI contract' do
       options = record[:options]
       query = (options[:params] || {}).keys.map(&:to_s)
       declared_query = op[:params].select { |p| p['in'] == 'query' }.map { |p| p['name'] }
-      expect(query.sort).to eq(declared_query.sort), "query fields for #{record[:call]} (#{op[:operation]['operationId']})"
+      expect(query.sort).to eq(declared_query.sort),
+                            "query fields for #{record[:call]} (#{op[:operation]['operationId']})"
       format = options[:json] ? 'application/json' : 'application/x-www-form-urlencoded'
       body = options[:json] || options[:form] || {}
       schema = op[:bodies].fetch(format, {})
-      expect(body.keys.map(&:to_s).sort).to eq(schema.fetch('properties', {}).keys.sort), "body fields for #{record[:call]}"
+      expect(body.keys.map(&:to_s).sort).to eq(schema.fetch('properties', {}).keys.sort),
+                                            "body fields for #{record[:call]}"
       expect(schema.fetch('required', []) - body.keys.map(&:to_s)).to be_empty
       expect(options.fetch(:auth, true)).to eq(op[:operation].fetch('security', spec.fetch('security', [])) != [])
       host = options.fetch(:base_url, client.base_url)

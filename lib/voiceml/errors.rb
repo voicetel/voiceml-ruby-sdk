@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+# VoiceML Ruby SDK namespace.
 module VoiceML
   # Base class for every error raised by this SDK. Catch `VoiceML::Error` to handle them all.
   class Error < StandardError; end
@@ -47,11 +48,7 @@ module VoiceML
   # `Retry-After` header, the parsed delay in seconds is exposed on
   # `#retry_after`.
   class RateLimitError < ApiError
-    attr_reader :retry_after
-
-    def retry_after=(seconds)
-      @retry_after = seconds
-    end
+    attr_accessor :retry_after
   end
 
   # HTTP 501 — endpoint is mounted as a stub (e.g. UserDefinedMessages).

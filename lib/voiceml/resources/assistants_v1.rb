@@ -67,6 +67,7 @@ module VoiceML
   class AssistantsV1AssistantsResource
     include V1Pages
     include FieldMapping
+
     CREATE_FIELDS = %i[name owner personality_prompt model customer_ai segment_credential].freeze
     UPDATE_FIELDS = %i[name owner personality_prompt model customer_ai segment_credential].freeze
 
@@ -105,9 +106,6 @@ module VoiceML
       @transport.request(:delete, "/v1/Assistants/#{encode_path_segment(id)}")
       nil
     end
-
-    private
-
   end
 
   # ============================================================================
@@ -146,6 +144,7 @@ module VoiceML
   class AssistantsV1AssistantToolsScope
     include V1Pages
     include FieldMapping
+
     def initialize(transport, assistant_id)
       @transport    = transport
       @assistant_id = assistant_id
@@ -161,13 +160,15 @@ module VoiceML
 
     # POST /v1/Assistants/{id}/Tools/{toolId} — 204 No Content on success.
     def attach(tool_id)
-      @transport.request(:post, "/v1/Assistants/#{encode_path_segment(@assistant_id)}/Tools/#{encode_path_segment(tool_id)}")
+      @transport.request(:post,
+                         "/v1/Assistants/#{encode_path_segment(@assistant_id)}/Tools/#{encode_path_segment(tool_id)}")
       nil
     end
 
     # DELETE /v1/Assistants/{id}/Tools/{toolId} — 204 No Content on success.
     def detach(tool_id)
-      @transport.request(:delete, "/v1/Assistants/#{encode_path_segment(@assistant_id)}/Tools/#{encode_path_segment(tool_id)}")
+      @transport.request(:delete,
+                         "/v1/Assistants/#{encode_path_segment(@assistant_id)}/Tools/#{encode_path_segment(tool_id)}")
       nil
     end
   end
@@ -176,6 +177,7 @@ module VoiceML
   class AssistantsV1AssistantKnowledgeScope
     include V1Pages
     include FieldMapping
+
     def initialize(transport, assistant_id)
       @transport    = transport
       @assistant_id = assistant_id
@@ -191,13 +193,13 @@ module VoiceML
 
     # POST /v1/Assistants/{id}/Knowledge/{knowledgeId} — 204 No Content on success.
     def attach(knowledge_id)
-      @transport.request(:post, "/v1/Assistants/#{encode_path_segment(@assistant_id)}/Knowledge/#{encode_path_segment(knowledge_id)}")
+      @transport.request(:post, segment_path('/v1/Assistants', @assistant_id, 'Knowledge', knowledge_id))
       nil
     end
 
     # DELETE /v1/Assistants/{id}/Knowledge/{knowledgeId} — 204 No Content on success.
     def detach(knowledge_id)
-      @transport.request(:delete, "/v1/Assistants/#{encode_path_segment(@assistant_id)}/Knowledge/#{encode_path_segment(knowledge_id)}")
+      @transport.request(:delete, segment_path('/v1/Assistants', @assistant_id, 'Knowledge', knowledge_id))
       nil
     end
   end
@@ -206,6 +208,7 @@ module VoiceML
   class AssistantsV1AssistantFeedbacksScope
     include V1Pages
     include FieldMapping
+
     CREATE_FIELDS = %i[session_id message_id score text].freeze
 
     def initialize(transport, assistant_id)
@@ -228,15 +231,13 @@ module VoiceML
                            json: json_params(CREATE_FIELDS, kwargs))
       )
     end
-
-    private
-
   end
 
   # /v1/Assistants/{id}/Messages — send (create) a message; returns the model's reply.
   class AssistantsV1AssistantMessagesScope
     include V1Pages
     include FieldMapping
+
     CREATE_FIELDS = %i[identity body session_id webhook mode].freeze
 
     def initialize(transport, assistant_id)
@@ -252,9 +253,6 @@ module VoiceML
                            json: json_params(CREATE_FIELDS, kwargs))
       )
     end
-
-    private
-
   end
 
   # ============================================================================
@@ -265,6 +263,7 @@ module VoiceML
   class AssistantsV1ToolsResource
     include V1Pages
     include FieldMapping
+
     CREATE_FIELDS = %i[name type enabled assistant_id description meta].freeze
     UPDATE_FIELDS = %i[name type enabled description meta].freeze
 
@@ -302,9 +301,6 @@ module VoiceML
       @transport.request(:delete, "/v1/Tools/#{encode_path_segment(id)}")
       nil
     end
-
-    private
-
   end
 
   # ============================================================================
@@ -314,6 +310,7 @@ module VoiceML
   class AssistantsV1KnowledgeResource
     include V1Pages
     include FieldMapping
+
     CREATE_FIELDS = %i[name type assistant_id description embedding_model knowledge_source_details].freeze
     UPDATE_FIELDS = %i[name type description embedding_model knowledge_source_details].freeze
 
@@ -350,9 +347,6 @@ module VoiceML
       @transport.request(:delete, "/v1/Knowledge/#{encode_path_segment(id)}")
       nil
     end
-
-    private
-
   end
 
   # ============================================================================
@@ -381,6 +375,7 @@ module VoiceML
   class AssistantsV1KnowledgeStatusScope
     include V1Pages
     include FieldMapping
+
     def initialize(transport, knowledge_id)
       @transport    = transport
       @knowledge_id = knowledge_id
@@ -397,6 +392,7 @@ module VoiceML
   class AssistantsV1KnowledgeChunksScope
     include V1Pages
     include FieldMapping
+
     def initialize(transport, knowledge_id)
       @transport    = transport
       @knowledge_id = knowledge_id
@@ -417,6 +413,7 @@ module VoiceML
   class AssistantsV1SessionsResource
     include V1Pages
     include FieldMapping
+
     def initialize(transport)
       @transport = transport
     end
@@ -446,9 +443,11 @@ module VoiceML
     end
   end
 
+  # Assistants v1 session messages operations bound to one parent resource.
   class AssistantsV1SessionMessagesScope
     include V1Pages
     include FieldMapping
+
     def initialize(transport, session_id)
       @transport  = transport
       @session_id = session_id
@@ -469,6 +468,7 @@ module VoiceML
   class AssistantsV1PoliciesResource
     include V1Pages
     include FieldMapping
+
     def initialize(transport)
       @transport = transport
     end

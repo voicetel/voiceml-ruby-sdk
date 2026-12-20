@@ -8,20 +8,20 @@ require 'spec_helper'
 # on the client, that paths/methods match the spec, and that snake_case kwargs
 # map to the PascalCase wire field names the server expects.
 RSpec.describe 'VoiceML v0.9.0 Phase 4 — service-scoped Conversations v1' do
-  let(:account_sid) { 'AC' + ('a' * 32) }
+  let(:account_sid) { "AC#{'a' * 32}" }
   let(:api_key)     { 'secret-key-9000' }
   let(:client)      { VoiceML::Client.new(account_sid: account_sid, api_key: api_key, base_url: base_url) }
   let(:base_url)    { 'https://voiceml.example.test' }
 
-  let(:is_sid) { 'IS' + ('0' * 32) }
-  let(:ch_sid) { 'CH' + ('7' * 32) }
-  let(:im_sid) { 'IM' + ('8' * 32) }
-  let(:mb_sid) { 'MB' + ('9' * 32) }
-  let(:dy_sid) { 'DY' + ('a' * 32) }
-  let(:wh_sid) { 'WH' + ('b' * 32) }
-  let(:rl_sid) { 'RL' + ('c' * 32) }
-  let(:us_sid) { 'US' + ('d' * 32) }
-  let(:bs_sid) { 'BS' + ('e' * 32) }
+  let(:is_sid) { "IS#{'0' * 32}" }
+  let(:ch_sid) { "CH#{'7' * 32}" }
+  let(:im_sid) { "IM#{'8' * 32}" }
+  let(:mb_sid) { "MB#{'9' * 32}" }
+  let(:dy_sid) { "DY#{'a' * 32}" }
+  let(:wh_sid) { "WH#{'b' * 32}" }
+  let(:rl_sid) { "RL#{'c' * 32}" }
+  let(:us_sid) { "US#{'d' * 32}" }
+  let(:bs_sid) { "BS#{'e' * 32}" }
 
   let(:scope) { client.conversations_v1.services.scope(is_sid) }
 
@@ -54,14 +54,14 @@ RSpec.describe 'VoiceML v0.9.0 Phase 4 — service-scoped Conversations v1' do
           'FriendlyName' => 'svc-thread', 'UniqueName' => 'svc-1',
           'State' => 'active', 'Attributes' => '{}',
           'Timers.Inactive' => 'PT1H', 'Timers.Closed' => 'PT24H',
-          'MessagingServiceSid' => 'MG' + 'f' * 32
+          'MessagingServiceSid' => "MG#{'f' * 32}"
         ))
         .to_return(status: 201, body: body, headers: { 'Content-Type' => 'application/json' })
       c = scope.create_conversation(
         friendly_name: 'svc-thread', unique_name: 'svc-1',
         state: 'active', attributes: '{}',
         timers_inactive: 'PT1H', timers_closed: 'PT24H',
-        messaging_service_sid: 'MG' + 'f' * 32
+        messaging_service_sid: "MG#{'f' * 32}"
       )
       expect(c.sid).to eq(ch_sid)
       expect(c.chat_service_sid).to eq(is_sid)
@@ -101,11 +101,11 @@ RSpec.describe 'VoiceML v0.9.0 Phase 4 — service-scoped Conversations v1' do
     it 'create POSTs Author + Body + ContentSid' do
       stub_request(:post, "#{base_url}/v1/Services/#{is_sid}/Conversations/#{ch_sid}/Messages")
         .with(body: hash_including('Author' => '+14155550103',
-                                    'Body' => 'Hi',
-                                    'ContentSid' => 'HX' + 'a' * 32))
+                                   'Body' => 'Hi',
+                                   'ContentSid' => "HX#{'a' * 32}"))
         .to_return(status: 201, body: body, headers: { 'Content-Type' => 'application/json' })
       m = scope.create_message(ch_sid,
-            author: '+14155550103', body: 'Hi', content_sid: 'HX' + 'a' * 32)
+                               author: '+14155550103', body: 'Hi', content_sid: "HX#{'a' * 32}")
       expect(m.sid).to eq(im_sid)
       expect(m.chat_service_sid).to eq(is_sid)
     end
@@ -142,9 +142,9 @@ RSpec.describe 'VoiceML v0.9.0 Phase 4 — service-scoped Conversations v1' do
     end
 
     it 'list_message_receipts returns delivery_receipts array' do
-      payload = { delivery_receipts: [JSON.parse(body)],
-                  meta: meta(url: "#{base_url}/v1/Services/#{is_sid}/Conversations/#{ch_sid}/Messages/#{im_sid}/Receipts") }.to_json
-      stub_request(:get, "#{base_url}/v1/Services/#{is_sid}/Conversations/#{ch_sid}/Messages/#{im_sid}/Receipts")
+      receipts = "#{base_url}/v1/Services/#{is_sid}/Conversations/#{ch_sid}/Messages/#{im_sid}/Receipts"
+      payload = { delivery_receipts: [JSON.parse(body)], meta: meta(url: receipts) }.to_json
+      stub_request(:get, receipts)
         .to_return(status: 200, body: payload, headers: { 'Content-Type' => 'application/json' })
       page = scope.list_message_receipts(ch_sid, im_sid)
       expect(page.delivery_receipts.first.sid).to eq(dy_sid)
@@ -152,7 +152,8 @@ RSpec.describe 'VoiceML v0.9.0 Phase 4 — service-scoped Conversations v1' do
     end
 
     it 'fetch_message_receipt' do
-      stub_request(:get, "#{base_url}/v1/Services/#{is_sid}/Conversations/#{ch_sid}/Messages/#{im_sid}/Receipts/#{dy_sid}")
+      receipt = "#{base_url}/v1/Services/#{is_sid}/Conversations/#{ch_sid}/Messages/#{im_sid}/Receipts/#{dy_sid}"
+      stub_request(:get, receipt)
         .to_return(status: 200, body: body, headers: { 'Content-Type' => 'application/json' })
       r = scope.fetch_message_receipt(ch_sid, im_sid, dy_sid)
       expect(r.sid).to eq(dy_sid)
@@ -181,10 +182,10 @@ RSpec.describe 'VoiceML v0.9.0 Phase 4 — service-scoped Conversations v1' do
         ))
         .to_return(status: 201, body: body, headers: { 'Content-Type' => 'application/json' })
       p = scope.create_participant(ch_sid,
-            identity: 'alice', role_sid: rl_sid,
-            messaging_binding_address: '+14155550101',
-            messaging_binding_proxy_address: '+18005551111',
-            messaging_binding_projected_address: '+18005552222')
+                                   identity: 'alice', role_sid: rl_sid,
+                                   messaging_binding_address: '+14155550101',
+                                   messaging_binding_proxy_address: '+18005551111',
+                                   messaging_binding_projected_address: '+18005552222')
       expect(p.sid).to eq(mb_sid)
     end
 
@@ -193,7 +194,7 @@ RSpec.describe 'VoiceML v0.9.0 Phase 4 — service-scoped Conversations v1' do
         .with(body: { 'Attributes' => '{"a":1}', 'RoleSid' => rl_sid })
         .to_return(status: 200, body: body, headers: { 'Content-Type' => 'application/json' })
       scope.update_participant(ch_sid, mb_sid,
-        identity: 'should-be-dropped', attributes: '{"a":1}', role_sid: rl_sid)
+                               identity: 'should-be-dropped', attributes: '{"a":1}', role_sid: rl_sid)
     end
 
     it 'list + fetch + delete' do
@@ -226,13 +227,13 @@ RSpec.describe 'VoiceML v0.9.0 Phase 4 — service-scoped Conversations v1' do
     it 'create POSTs Target + Configuration.Url + Configuration.Method' do
       stub_request(:post, "#{base_url}/v1/Services/#{is_sid}/Conversations/#{ch_sid}/Webhooks")
         .with(body: hash_including('Target' => 'webhook',
-                                    'Configuration.Url' => 'https://example.com/hook',
-                                    'Configuration.Method' => 'POST'))
+                                   'Configuration.Url' => 'https://example.com/hook',
+                                   'Configuration.Method' => 'POST'))
         .to_return(status: 201, body: body, headers: { 'Content-Type' => 'application/json' })
       w = scope.create_webhook(ch_sid,
-            target: 'webhook',
-            configuration_url: 'https://example.com/hook',
-            configuration_method: 'POST')
+                               target: 'webhook',
+                               configuration_url: 'https://example.com/hook',
+                               configuration_method: 'POST')
       expect(w.sid).to eq(wh_sid)
     end
 
@@ -242,9 +243,9 @@ RSpec.describe 'VoiceML v0.9.0 Phase 4 — service-scoped Conversations v1' do
                       'Configuration.Method' => 'GET' })
         .to_return(status: 200, body: body, headers: { 'Content-Type' => 'application/json' })
       scope.update_webhook(ch_sid, wh_sid,
-        target: 'should-be-dropped',
-        configuration_url: 'https://example.com/new',
-        configuration_method: 'GET')
+                           target: 'should-be-dropped',
+                           configuration_url: 'https://example.com/new',
+                           configuration_method: 'GET')
     end
 
     it 'list + fetch + delete' do
@@ -275,8 +276,10 @@ RSpec.describe 'VoiceML v0.9.0 Phase 4 — service-scoped Conversations v1' do
 
     it 'create POSTs FriendlyName + repeated Participant' do
       stub_request(:post, "#{base_url}/v1/Services/#{is_sid}/ConversationWithParticipants")
-        .with { |req| req.body.include?('FriendlyName=group-chat') &&
-                       req.body.scan('Participant=').length == 2 }
+        .with do |req|
+        req.body.include?('FriendlyName=group-chat') &&
+          req.body.scan('Participant=').length == 2
+      end
         .to_return(status: 201, body: body, headers: { 'Content-Type' => 'application/json' })
       c = scope.create_conversation_with_participants(
         friendly_name: 'group-chat',
@@ -345,9 +348,11 @@ RSpec.describe 'VoiceML v0.9.0 Phase 4 — service-scoped Conversations v1' do
 
     it 'create POSTs FriendlyName + Type + repeated Permission' do
       stub_request(:post, "#{base_url}/v1/Services/#{is_sid}/Roles")
-        .with { |req| req.body.include?('FriendlyName=svc-admin') &&
-                       req.body.include?('Type=service') &&
-                       req.body.scan('Permission=').length == 2 }
+        .with do |req|
+        req.body.include?('FriendlyName=svc-admin') &&
+          req.body.include?('Type=service') &&
+          req.body.scan('Permission=').length == 2
+      end
         .to_return(status: 201, body: body, headers: { 'Content-Type' => 'application/json' })
       r = scope.create_role(
         friendly_name: 'svc-admin', type: 'service',
@@ -394,8 +399,8 @@ RSpec.describe 'VoiceML v0.9.0 Phase 4 — service-scoped Conversations v1' do
     it 'create POSTs Identity + FriendlyName + RoleSid' do
       stub_request(:post, "#{base_url}/v1/Services/#{is_sid}/Users")
         .with(body: hash_including('Identity' => 'alice',
-                                    'FriendlyName' => 'Alice',
-                                    'RoleSid' => rl_sid))
+                                   'FriendlyName' => 'Alice',
+                                   'RoleSid' => rl_sid))
         .to_return(status: 201, body: body, headers: { 'Content-Type' => 'application/json' })
       u = scope.create_user(identity: 'alice', friendly_name: 'Alice', role_sid: rl_sid)
       expect(u.sid).to eq(us_sid)
@@ -407,8 +412,8 @@ RSpec.describe 'VoiceML v0.9.0 Phase 4 — service-scoped Conversations v1' do
         .with(body: { 'FriendlyName' => 'Alicia', 'Attributes' => '{"vip":true}' })
         .to_return(status: 200, body: body, headers: { 'Content-Type' => 'application/json' })
       scope.update_user(us_sid,
-        identity: 'should-be-dropped',
-        friendly_name: 'Alicia', attributes: '{"vip":true}')
+                        identity: 'should-be-dropped',
+                        friendly_name: 'Alicia', attributes: '{"vip":true}')
     end
 
     it 'list + fetch + delete' do
@@ -477,12 +482,12 @@ RSpec.describe 'VoiceML v0.9.0 Phase 4 — service-scoped Conversations v1' do
         .to_return(status: 200, body: body, headers: { 'Content-Type' => 'application/json' })
       stub_request(:post, "#{base_url}/v1/Services/#{is_sid}/Configuration")
         .with(body: hash_including('DefaultChatServiceRoleSid' => rl_sid,
-                                    'ReachabilityEnabled' => 'true'))
+                                   'ReachabilityEnabled' => 'true'))
         .to_return(status: 200, body: body, headers: { 'Content-Type' => 'application/json' })
 
       expect(scope.fetch_configuration.chat_service_sid).to eq(is_sid)
       scope.update_configuration(default_chat_service_role_sid: rl_sid,
-                                  reachability_enabled: true)
+                                 reachability_enabled: true)
     end
   end
 
@@ -540,9 +545,11 @@ RSpec.describe 'VoiceML v0.9.0 Phase 4 — service-scoped Conversations v1' do
       stub_request(:get, "#{base_url}/v1/Services/#{is_sid}/Configuration/Webhooks")
         .to_return(status: 200, body: body, headers: { 'Content-Type' => 'application/json' })
       stub_request(:post, "#{base_url}/v1/Services/#{is_sid}/Configuration/Webhooks")
-        .with { |req| req.body.include?('Method=POST') &&
-                       req.body.include?('PreWebhookUrl=') &&
-                       req.body.scan('Filters=').length == 2 }
+        .with do |req|
+        req.body.include?('Method=POST') &&
+          req.body.include?('PreWebhookUrl=') &&
+          req.body.scan('Filters=').length == 2
+      end
         .to_return(status: 200, body: body, headers: { 'Content-Type' => 'application/json' })
 
       expect(scope.fetch_webhook_configuration.method).to eq('POST')

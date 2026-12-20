@@ -13,7 +13,7 @@ require 'spec_helper'
 #     form-urlencoded Conversations/Voice v1 surfaces
 #   - response shapes round-trip (list envelopes + per-record fields)
 RSpec.describe 'VoiceML v0.9.1 — Assistants v1' do
-  let(:account_sid) { 'AC' + ('a' * 32) }
+  let(:account_sid) { "AC#{'a' * 32}" }
   let(:api_key)     { 'secret-key-9001' }
   let(:client)      { VoiceML::Client.new(account_sid: account_sid, api_key: api_key, base_url: base_url) }
   let(:base_url)    { 'https://voiceml.example.test' }
@@ -85,9 +85,9 @@ RSpec.describe 'VoiceML v0.9.1 — Assistants v1' do
       stub_request(:post, "#{base_url}/v1/Assistants")
         .with(
           body: hash_including('name' => 'support',
-                                'owner' => 'team-1',
-                                'personality_prompt' => 'Be helpful.',
-                                'model' => 'gpt-x'),
+                               'owner' => 'team-1',
+                               'personality_prompt' => 'Be helpful.',
+                               'model' => 'gpt-x'),
           headers: { 'Content-Type' => 'application/json' }
         )
         .to_return(status: 201, body: asst_body, headers: { 'Content-Type' => 'application/json' })
@@ -123,10 +123,10 @@ RSpec.describe 'VoiceML v0.9.1 — Assistants v1' do
                      url: "#{base_url}/v1/Assistants/#{assistant_id}",
                      date_created: 'x', date_updated: 'x',
                      tools: [{ id: tool_id, name: 'lookup', type: 'webhook',
-                                enabled: true, requires_auth: false, meta: {},
-                                description: '', date_created: 'x', date_updated: 'x' }],
+                               enabled: true, requires_auth: false, meta: {},
+                               description: '', date_created: 'x', date_updated: 'x' }],
                      knowledge: [{ id: knowledge_id, name: 'kb', type: 'file',
-                                    date_created: 'x', date_updated: 'x' }] }.to_json
+                                   date_created: 'x', date_updated: 'x' }] }.to_json
       stub_request(:get, "#{base_url}/v1/Assistants/#{assistant_id}")
         .to_return(status: 200, body: fetch_body, headers: { 'Content-Type' => 'application/json' })
 
@@ -148,8 +148,7 @@ RSpec.describe 'VoiceML v0.9.1 — Assistants v1' do
         .to_return(status: 200, body: asst_body, headers: { 'Content-Type' => 'application/json' })
 
       a = client.assistants_v1.assistants.update(assistant_id,
-        personality_prompt: 'Be concise.', model: 'gpt-x2'
-      )
+                                                 personality_prompt: 'Be concise.', model: 'gpt-x2')
       expect(a.id).to eq(assistant_id)
     end
 
@@ -176,8 +175,8 @@ RSpec.describe 'VoiceML v0.9.1 — Assistants v1' do
       stub_request(:post, "#{base_url}/v1/Tools")
         .with(
           body: hash_including('name' => 'lookup', 'type' => 'webhook',
-                                'enabled' => true, 'assistant_id' => assistant_id,
-                                'description' => 'Lookup orders'),
+                               'enabled' => true, 'assistant_id' => assistant_id,
+                               'description' => 'Lookup orders'),
           headers: { 'Content-Type' => 'application/json' }
         )
         .to_return(status: 201, body: tool_body, headers: { 'Content-Type' => 'application/json' })
@@ -206,8 +205,8 @@ RSpec.describe 'VoiceML v0.9.1 — Assistants v1' do
                      type: 'webhook', enabled: true, requires_auth: false, meta: {},
                      description: 'd', date_created: 'x', date_updated: 'x',
                      policies: [{ id: policy_id, type: 'authentication',
-                                   policy_details: { 'scheme' => 'bearer' },
-                                   date_created: 'x', date_updated: 'x' }] }.to_json
+                                  policy_details: { 'scheme' => 'bearer' },
+                                  date_created: 'x', date_updated: 'x' }] }.to_json
       stub_request(:get, "#{base_url}/v1/Tools/#{tool_id}")
         .to_return(status: 200, body: fetch_body, headers: { 'Content-Type' => 'application/json' })
 
@@ -268,9 +267,9 @@ RSpec.describe 'VoiceML v0.9.1 — Assistants v1' do
       stub_request(:post, "#{base_url}/v1/Knowledge")
         .with(
           body: hash_including('name' => 'kb', 'type' => 'file',
-                                'assistant_id' => assistant_id,
-                                'description' => 'Manuals',
-                                'embedding_model' => 'text-embedding-3'),
+                               'assistant_id' => assistant_id,
+                               'description' => 'Manuals',
+                               'embedding_model' => 'text-embedding-3'),
           headers: { 'Content-Type' => 'application/json' }
         )
         .to_return(status: 201, body: know_body, headers: { 'Content-Type' => 'application/json' })
@@ -413,8 +412,8 @@ RSpec.describe 'VoiceML v0.9.1 — Assistants v1' do
       stub_request(:post, "#{base_url}/v1/Assistants/#{assistant_id}/Messages")
         .with(
           body: hash_including('identity' => 'user-1', 'body' => 'Hi assistant',
-                                'session_id' => session_id, 'webhook' => 'https://example.com/hk',
-                                'mode' => 'sync'),
+                               'session_id' => session_id, 'webhook' => 'https://example.com/hk',
+                               'mode' => 'sync'),
           headers: { 'Content-Type' => 'application/json' }
         )
         .to_return(status: 200, body: reply, headers: { 'Content-Type' => 'application/json' })
@@ -483,8 +482,8 @@ RSpec.describe 'VoiceML v0.9.1 — Assistants v1' do
                   meta: meta(url: "#{base_url}/v1/Policies") }.to_json
       stub_request(:get, "#{base_url}/v1/Policies")
         .with(query: hash_including('ToolId' => tool_id,
-                                     'KnowledgeId' => knowledge_id,
-                                     'PageSize' => '20'))
+                                    'KnowledgeId' => knowledge_id,
+                                    'PageSize' => '20'))
         .to_return(status: 200, body: payload, headers: { 'Content-Type' => 'application/json' })
 
       page = client.assistants_v1.policies.list(

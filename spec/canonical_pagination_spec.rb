@@ -37,7 +37,7 @@ RSpec.describe 'canonical Twilio-product pagination links' do
     },
     {
       family: 'Monitor v1',
-      resource: ->(c) { c.monitor_alerts },
+      resource: lambda(&:monitor_alerts),
       configured_base: 'https://voiceml.voicetel.com',
       canonical_host: 'monitor.twilio.com',
       path: '/v1/Alerts', key: 'alerts',

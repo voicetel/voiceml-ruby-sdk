@@ -7,6 +7,7 @@ module VoiceML
   # `client.calls.update`, and listed in `CallList#calls`.
   class Call
     include RawAttributes
+
     ATTRIBUTES = %w[
       sid account_sid api_version to to_formatted from from_formatted
       parent_call_sid caller_name forwarded_from status direction

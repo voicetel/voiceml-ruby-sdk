@@ -14,6 +14,7 @@ module VoiceML
   # The same resource shape backs both account-scoped and call-scoped fetches.
   class Notification
     include RawAttributes
+
     ATTRIBUTES = %w[
       sid account_sid call_sid api_version
       error_code more_info message_date message_text log

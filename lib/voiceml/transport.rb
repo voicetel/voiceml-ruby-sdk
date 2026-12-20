@@ -55,33 +55,12 @@ module VoiceML
     def initialize(account_sid: nil, api_key: nil, base_url: DEFAULT_BASE_URL,
                    timeout: DEFAULT_TIMEOUT, max_retries: DEFAULT_MAX_RETRIES,
                    user_agent: nil, http_client: nil)
-      if !account_sid.nil? && (!account_sid.is_a?(String) || account_sid.empty?)
-        raise ConfigurationError, 'account_sid must not be empty'
-      end
-      if !api_key.nil? && (!api_key.is_a?(String) || api_key.empty?)
-        raise ConfigurationError, 'api_key must not be empty'
-      end
-      unless max_retries.is_a?(Integer) && max_retries >= 0
-        raise ConfigurationError, 'max_retries must be an integer >= 0'
-      end
-      unless timeout.is_a?(Numeric) && timeout.positive? && timeout.finite?
-        raise ConfigurationError, 'timeout must be positive and finite'
-      end
-      unless http_client.nil? || http_client.is_a?(Net::HTTP) || http_client.respond_to?(:call)
-        raise ConfigurationError, 'http_client must be a Net::HTTP or a callable'
-      end
+      validate_credentials(account_sid, api_key)
+      validate_options(timeout, max_retries, http_client)
 
       @account_sid = account_sid
       @credential = -> { api_key }
-      begin
-        uri = URI.parse(base_url)
-        unless uri.is_a?(URI::HTTP) && uri.host && !uri.userinfo && !uri.query && !uri.fragment
-          raise ArgumentError, 'expected an HTTP(S) base URL without credentials, query, or fragment'
-        end
-        @base_url = self.class.strip_trailing_slashes(base_url)
-      rescue URI::Error, ArgumentError, TypeError => e
-        raise ConfigurationError, "invalid base_url: #{e.message}"
-      end
+      @base_url = validated_base_url(base_url)
       @timeout = timeout
       @max_retries = max_retries
       @user_agent = user_agent || "voiceml-ruby/#{VoiceML::VERSION}"
@@ -153,6 +132,7 @@ module VoiceML
         if uri.scheme == 'https' && target.scheme == 'http'
           raise ConnectionError.new('refusing an https -> http redirect', status_code: 0)
         end
+
         uri = target
         redirects += 1
       end
@@ -172,58 +152,34 @@ module VoiceML
       unless uri.is_a?(URI::HTTP) && uri.host && !uri.userinfo
         raise ArgumentError, 'expected an HTTP(S) request URL without userinfo'
       end
+
       uri.query = encode_values(params) if params && !params.empty?
       uri
     rescue URI::Error, ArgumentError, TypeError => e
       raise ConnectionError.new("invalid request URI: #{e.message}", status_code: 0)
     end
 
+    # These failures can only occur while establishing the connection (DNS,
+    # routing, TCP connect, TLS handshake), so the request was provably never
+    # sent — safe to retry even for POST.
+    CONNECT_PHASE_ERRORS = [SocketError, Net::OpenTimeout, OpenSSL::SSL::SSLError,
+                            Errno::ECONNREFUSED, Errno::ETIMEDOUT,
+                            Errno::ENETUNREACH, Errno::EHOSTUNREACH].freeze
+    private_constant :CONNECT_PHASE_ERRORS
+
     def send_with_retries(method, uri, form: nil, json: nil, auth: true, accept: 'application/json')
       verb = method.to_s.upcase
       idempotent = IDEMPOTENT_METHODS.include?(verb)
       attempt = 0
       loop do
-        req = build_net_request(verb, uri)
-        req['Accept'] = accept
-        req['User-Agent'] = @user_agent
-        idempotency_key = idempotency_key_for(verb, uri)
-        req[IDEMPOTENCY_HEADER] = idempotency_key if idempotency_key
-        if auth
-          key = @credential.call
-          unless @account_sid && key
-            raise ConfigurationError, 'account_sid and api_key are required for authenticated requests'
-          end
-          req.basic_auth(@account_sid, key)
-        end
-        if json
-          req['Content-Type'] = 'application/json'
-          req.body = JSON.generate(json)
-        elsif form
-          req['Content-Type'] = 'application/x-www-form-urlencoded'
-          req.body = encode_values(form)
-        end
+        response = exchange(uri, build_request(verb, uri, form: form, json: json, auth: auth, accept: accept))
+        delay = retry_delay(response, attempt, idempotent)
+        return response if delay.nil?
 
-        response = exchange(uri, req)
-        status = response.code.to_i
-        retry_after = retry_after_seconds(response)
-        if status == 429 && retry_after && retry_after > RETRY_AFTER_CAP
-          raise_for_response(response)
-        end
-        if attempt < @max_retries && (status == 429 || (idempotent && RETRYABLE_STATUSES.include?(status)))
-          response.body # Net::HTTP buffers the complete body before releasing the connection.
-          delay = retry_after || backoff_delay(attempt)
-          sleep_for(delay) if delay.positive?
-          attempt += 1
-          next
-        end
-        return response
+        sleep_for(delay) if delay.positive?
+        attempt += 1
       rescue NetworkFailure => e
-        # These failures can only occur while establishing the connection
-        # (DNS, routing, TCP connect, TLS handshake), so the request was
-        # provably never sent — safe to retry even for POST.
-        safe_connect = [SocketError, Net::OpenTimeout, OpenSSL::SSL::SSLError,
-                        Errno::ECONNREFUSED, Errno::ETIMEDOUT,
-                        Errno::ENETUNREACH, Errno::EHOSTUNREACH].any? { |c| e.original.is_a?(c) }
+        safe_connect = CONNECT_PHASE_ERRORS.any? { |c| e.original.is_a?(c) }
         if attempt < @max_retries && (idempotent || safe_connect)
           sleep_for(backoff_delay(attempt))
           attempt += 1
@@ -232,6 +188,82 @@ module VoiceML
         raise ConnectionError.new("transport error after #{attempt + 1} attempt(s): #{e.original.message}",
                                   status_code: 0), cause: e.original
       end
+    end
+
+    # The seconds to wait before retrying `response`, or nil to return it.
+    # A 429 whose Retry-After exceeds RETRY_AFTER_CAP raises at once.
+    def retry_delay(response, attempt, idempotent)
+      status = response.code.to_i
+      retry_after = retry_after_seconds(response)
+      raise_for_response(response) if status == 429 && retry_after && retry_after > RETRY_AFTER_CAP
+      return nil unless attempt < @max_retries && (status == 429 || (idempotent && RETRYABLE_STATUSES.include?(status)))
+
+      response.body # Net::HTTP buffers the complete body before releasing the connection.
+      retry_after || backoff_delay(attempt)
+    end
+
+    def build_request(verb, uri, form:, json:, auth:, accept:)
+      req = build_net_request(verb, uri)
+      req['Accept'] = accept
+      req['User-Agent'] = @user_agent
+      idempotency_key = idempotency_key_for(verb, uri)
+      req[IDEMPOTENCY_HEADER] = idempotency_key if idempotency_key
+      authenticate(req) if auth
+      write_body(req, form: form, json: json)
+      req
+    end
+
+    def authenticate(req)
+      key = @credential.call
+      unless @account_sid && key
+        raise ConfigurationError,
+              'account_sid and api_key are required for authenticated requests'
+      end
+
+      req.basic_auth(@account_sid, key)
+    end
+
+    def write_body(req, form:, json:)
+      if json
+        req['Content-Type'] = 'application/json'
+        req.body = JSON.generate(json)
+      elsif form
+        req['Content-Type'] = 'application/x-www-form-urlencoded'
+        req.body = encode_values(form)
+      end
+    end
+
+    def validate_credentials(account_sid, api_key)
+      if !account_sid.nil? && (!account_sid.is_a?(String) || account_sid.empty?)
+        raise ConfigurationError, 'account_sid must not be empty'
+      end
+      return unless !api_key.nil? && (!api_key.is_a?(String) || api_key.empty?)
+
+      raise ConfigurationError, 'api_key must not be empty'
+    end
+
+    def validate_options(timeout, max_retries, http_client)
+      unless max_retries.is_a?(Integer) && max_retries >= 0
+        raise ConfigurationError,
+              'max_retries must be an integer >= 0'
+      end
+      unless timeout.is_a?(Numeric) && timeout.positive? && timeout.finite?
+        raise ConfigurationError, 'timeout must be positive and finite'
+      end
+      return if http_client.nil? || http_client.is_a?(Net::HTTP) || http_client.respond_to?(:call)
+
+      raise ConfigurationError, 'http_client must be a Net::HTTP or a callable'
+    end
+
+    def validated_base_url(base_url)
+      uri = URI.parse(base_url)
+      unless uri.is_a?(URI::HTTP) && uri.host && !uri.userinfo && !uri.query && !uri.fragment
+        raise ArgumentError, 'expected an HTTP(S) base URL without credentials, query, or fragment'
+      end
+
+      self.class.strip_trailing_slashes(base_url)
+    rescue URI::Error, ArgumentError, TypeError => e
+      raise ConfigurationError, "invalid base_url: #{e.message}"
     end
 
     # The lock covers both connection selection and the entire response read.
@@ -260,7 +292,7 @@ module VoiceML
                Net::HTTP.new(uri.host, uri.port)
              elsif @http_client.is_a?(Net::HTTP)
                @http_client
-             elsif @http_client.method(:call).arity == 1 || (@http_client.respond_to?(:arity) && @http_client.arity == 1)
+             elsif single_argument_factory?
                @http_client.call(uri)
              else
                @http_client.call(uri.host, uri.port)
@@ -268,6 +300,7 @@ module VoiceML
       unless http.is_a?(Net::HTTP) && http.address == uri.host && http.port == uri.port
         raise ConfigurationError, 'http_client must match the requested host/port; use a factory for multiple hosts'
       end
+
       if !http.started?
         http.use_ssl = uri.scheme == 'https'
       elsif http.use_ssl? != (uri.scheme == 'https')
@@ -280,6 +313,11 @@ module VoiceML
         http.keep_alive_timeout = 30
       end
       [http, owned]
+    end
+
+    # A factory taking the request URI, rather than (host, port).
+    def single_argument_factory?
+      @http_client.method(:call).arity == 1 || (@http_client.respond_to?(:arity) && @http_client.arity == 1)
     end
 
     def finish(http)
@@ -348,15 +386,18 @@ module VoiceML
       raise ArgumentError, 'redirect missing Location' if location.nil? || location.empty?
 
       target = URI.join(uri.to_s, location)
-      raise ArgumentError, 'redirect must use HTTP(S) without userinfo' unless target.is_a?(URI::HTTP) && target.host && !target.userinfo
+      unless target.is_a?(URI::HTTP) && target.host && !target.userinfo
+        raise ArgumentError,
+              'redirect must use HTTP(S) without userinfo'
+      end
 
       target
     rescue URI::Error, ArgumentError => e
       raise ConnectionError.new("invalid redirect: #{e.message}", status_code: 0)
     end
 
-    def same_origin?(a, b)
-      a.scheme == b.scheme && a.host == b.host && a.port == b.port
+    def same_origin?(left, right)
+      left.scheme == right.scheme && left.host == right.host && left.port == right.port
     end
 
     def parse_response(response)
@@ -400,12 +441,12 @@ module VoiceML
       @inner.account_sid
     end
 
-    def request(method, path, **options)
-      @inner.request(method, path, **options, base_url: @base_url)
+    def request(method, path, **)
+      @inner.request(method, path, **, base_url: @base_url)
     end
 
-    def request_raw(method, path, **options)
-      @inner.request_raw(method, path, **options, base_url: @base_url)
+    def request_raw(method, path, **)
+      @inner.request_raw(method, path, **, base_url: @base_url)
     end
 
     def fetch_bytes(path, params: nil)

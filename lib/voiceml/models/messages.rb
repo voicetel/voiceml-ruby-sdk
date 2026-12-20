@@ -17,6 +17,7 @@ module VoiceML
   #   `date_sent`, and `messaging_service_sid` are nullable strings.
   class Message
     include RawAttributes
+
     ATTRIBUTES = %w[
       sid account_sid api_version to from body status num_segments num_media
       direction price price_unit error_code error_message messaging_service_sid
@@ -64,6 +65,7 @@ module VoiceML
   # Any submitted `Outcome` other than `confirmed` echoes as `unconfirmed`.
   class MessageFeedback
     include RawAttributes
+
     ATTRIBUTES = %w[account_sid message_sid outcome date_created date_updated uri].freeze
 
     attr_reader(*ATTRIBUTES.map(&:to_sym))

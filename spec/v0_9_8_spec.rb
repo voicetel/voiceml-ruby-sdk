@@ -10,13 +10,13 @@ require 'spec_helper'
 # PhoneNumber country, the optional Idempotency-Key header and a fixture-driven
 # nullability audit of every response model.
 RSpec.describe 'VoiceML v0.9.8 — canonical 0.9.8 contract' do
-  let(:account_sid) { 'AC' + ('f' * 32) }
+  let(:account_sid) { "AC#{'f' * 32}" }
   let(:api_key)     { 'secret-key-1234' }
   let(:base_url)    { 'https://voiceml.example.test' }
   let(:client)      { VoiceML::Client.new(account_sid: account_sid, api_key: api_key, base_url: base_url) }
   let(:json)        { { 'Content-Type' => 'application/json' } }
-  let(:conference_sid) { 'CF' + ('a' * 32) }
-  let(:call_sid)       { 'CA' + ('b' * 32) }
+  let(:conference_sid) { "CF#{'a' * 32}" }
+  let(:call_sid)       { "CA#{'b' * 32}" }
 
   def api_path(*parts, suffix: '.json')
     "/2010-04-01/Accounts/#{account_sid}/#{parts.join('/')}#{suffix}"
@@ -110,7 +110,8 @@ RSpec.describe 'VoiceML v0.9.8 — canonical 0.9.8 contract' do
              .to_return(status: 201, body: { call_sid: call_sid }.to_json, headers: json)
 
       client.conferences.create_participant(
-        conference_sid, from: '+14155550101', to: '+14155550100',
+        conference_sid,
+        from: '+14155550101', to: '+14155550100',
         beep: 'onEnter', wait_url: 'https://example.com/wait.xml', wait_method: 'GET', max_participants: 10,
         record: true, recording_channels: 'dual', recording_track: 'inbound',
         recording_status_callback: 'https://example.com/rec', recording_status_callback_method: 'GET',
@@ -129,7 +130,7 @@ RSpec.describe 'VoiceML v0.9.8 — canonical 0.9.8 contract' do
   end
 
   describe 'recordings.get_audio' do
-    let(:recording_sid) { 'RE' + ('c' * 32) }
+    let(:recording_sid) { "RE#{'c' * 32}" }
 
     it 'sends RequestedChannels as a query parameter' do
       stub = stub_request(:get, "#{base_url}#{api_path('Recordings', recording_sid, suffix: '.wav')}")
@@ -154,7 +155,7 @@ RSpec.describe 'VoiceML v0.9.8 — canonical 0.9.8 contract' do
   end
 
   describe 'incoming_phone_numbers' do
-    let(:pn_sid) { 'PN' + ('d' * 32) }
+    let(:pn_sid) { "PN#{'d' * 32}" }
 
     it 'sends VoiceCallerIdLookup on create and update' do
       create = stub_request(:post, "#{base_url}#{api_path('IncomingPhoneNumbers')}")
@@ -174,7 +175,7 @@ RSpec.describe 'VoiceML v0.9.8 — canonical 0.9.8 contract' do
 
     it 'gives the typed creates the full create body' do
       body = { 'PhoneNumber' => '+18029886911', 'SmsUrl' => 'https://example.com/sms',
-               'SmsApplicationSid' => 'AP' + ('e' * 32), 'StatusCallback' => 'https://example.com/s',
+               'SmsApplicationSid' => "AP#{'e' * 32}", 'StatusCallback' => 'https://example.com/s',
                'VoiceFallbackUrl' => 'https://example.com/f', 'VoiceCallerIdLookup' => 'true' }
       %w[Local Mobile TollFree].each do |kind|
         stub_request(:post, "#{base_url}#{api_path('IncomingPhoneNumbers', kind)}")
@@ -182,7 +183,7 @@ RSpec.describe 'VoiceML v0.9.8 — canonical 0.9.8 contract' do
           .to_return(status: 201, body: { sid: pn_sid }.to_json, headers: json)
       end
       kwargs = { phone_number: '+18029886911', sms_url: 'https://example.com/sms',
-                 sms_application_sid: 'AP' + ('e' * 32), status_callback: 'https://example.com/s',
+                 sms_application_sid: "AP#{'e' * 32}", status_callback: 'https://example.com/s',
                  voice_fallback_url: 'https://example.com/f', voice_caller_id_lookup: true }
 
       %i[create_local create_mobile create_toll_free].each do |method|
@@ -212,7 +213,7 @@ RSpec.describe 'VoiceML v0.9.8 — canonical 0.9.8 contract' do
   end
 
   describe 'AdvancedOptOut' do
-    let(:service_sid) { 'MG' + ('1' * 32) }
+    let(:service_sid) { "MG#{'1' * 32}" }
 
     it 'is sent on Messaging Service create and update' do
       create = stub_request(:post, 'https://voiceml.example.test/v1/Services')
@@ -232,7 +233,7 @@ RSpec.describe 'VoiceML v0.9.8 — canonical 0.9.8 contract' do
     it 'is accepted by the shared Conversations service create' do
       stub = stub_request(:post, 'https://voiceml.example.test/v1/Services')
              .with(body: { 'FriendlyName' => 'Chat', 'AdvancedOptOut' => 'true' })
-             .to_return(status: 201, body: { sid: 'IS' + ('2' * 32) }.to_json, headers: json)
+             .to_return(status: 201, body: { sid: "IS#{'2' * 32}" }.to_json, headers: json)
 
       client.conversations_v1.services.create(friendly_name: 'Chat', advanced_opt_out: true)
 
@@ -241,11 +242,11 @@ RSpec.describe 'VoiceML v0.9.8 — canonical 0.9.8 contract' do
   end
 
   describe 'Page and PageToken on the v1/v2 lists' do
-    let(:conversation_sid) { 'CH' + ('3' * 32) }
-    let(:chat_service_sid) { 'IS' + ('4' * 32) }
+    let(:conversation_sid) { "CH#{'3' * 32}" }
+    let(:chat_service_sid) { "IS#{'4' * 32}" }
 
     {
-      '/v1/Alerts' => ->(c) { c.monitor_alerts },
+      '/v1/Alerts' => lambda(&:monitor_alerts),
       '/v1/IpRecords' => ->(c) { c.voice_v1.ip_records },
       '/v1/SourceIpMappings' => ->(c) { c.voice_v1.source_ip_mappings },
       '/v1/ByocTrunks' => ->(c) { c.voice_v1.byoc_trunks },
@@ -283,7 +284,7 @@ RSpec.describe 'VoiceML v0.9.8 — canonical 0.9.8 contract' do
       conversations.list_messages(conversation_sid, page: 1, page_token: 'PT9')
       conversations.list_participants(conversation_sid, page: 1, page_token: 'PT9')
       conversations.list_webhooks(conversation_sid, page: 1, page_token: 'PT9')
-      conversations.list_message_receipts(conversation_sid, 'IM' + ('5' * 32), page: 1, page_token: 'PT9')
+      conversations.list_message_receipts(conversation_sid, "IM#{'5' * 32}", page: 1, page_token: 'PT9')
       scope.list_bindings(page: 1, page_token: 'PT9')
       scope.list_conversations(page: 1, page_token: 'PT9')
       scope.list_roles(page: 1, page_token: 'PT9')
@@ -360,8 +361,8 @@ RSpec.describe 'VoiceML v0.9.8 — canonical 0.9.8 contract' do
       stub_request(:post, "#{base_url}#{api_path('Calls')}").to_return(status: 201, body: created, headers: json)
     end
 
-    def create_call(c = client)
-      c.calls.create(to: '+14155550100', from: '+14155550101', url: 'https://example.com/twiml')
+    def create_call(api = client)
+      api.calls.create(to: '+14155550100', from: '+14155550101', url: 'https://example.com/twiml')
     end
 
     it 'sends the header on POSTs inside the block only' do
@@ -378,11 +379,11 @@ RSpec.describe 'VoiceML v0.9.8 — canonical 0.9.8 contract' do
     end
 
     it 'never sends it on GET, on /v1 POSTs or on the SIP Domain recording update' do
-      domain_sid = 'SD' + ('6' * 32)
+      domain_sid = "SD#{'6' * 32}"
       get = stub_request(:get, "#{base_url}#{api_path('Calls', call_sid)}")
             .to_return(status: 200, body: created, headers: json)
       ip = stub_request(:post, "#{base_url}/v1/IpRecords")
-           .to_return(status: 201, body: { sid: 'IL' + ('7' * 32) }.to_json, headers: json)
+           .to_return(status: 201, body: { sid: "IL#{'7' * 32}" }.to_json, headers: json)
       recording = stub_request(:post, "#{base_url}#{api_path('SIP', 'Domains', domain_sid, 'Recording')}")
                   .to_return(status: 200, body: { mode: 'do-not-record' }.to_json, headers: json)
 

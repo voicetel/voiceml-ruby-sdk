@@ -7,13 +7,13 @@ module VoiceML
   # Account-scoped `/Notifications` compat stubs (always empty list; fetch returns 404).
   class NotificationsResource < BaseResource
     LIST_FIELDS = {
-      'Page'          => :page,
-      'PageSize'      => :page_size,
-      'PageToken'     => :page_token,
-      'Log'           => :log,
-      'MessageDate'   => :message_date,
-      'MessageDate<'  => :message_date_lt,
-      'MessageDate>'  => :message_date_gt
+      'Page' => :page,
+      'PageSize' => :page_size,
+      'PageToken' => :page_token,
+      'Log' => :log,
+      'MessageDate' => :message_date,
+      'MessageDate<' => :message_date_lt,
+      'MessageDate>' => :message_date_gt
     }.freeze
 
     # @return [VoiceML::NotificationsList]

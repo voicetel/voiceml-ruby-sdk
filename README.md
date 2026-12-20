@@ -272,6 +272,12 @@ bundle exec rspec
 # Run a single file
 bundle exec rspec spec/pagination_spec.rb
 
+# Lint (CI enforces zero offenses)
+bundle exec rubocop
+
+# Zero Ruby warnings
+RUBYOPT=-w bundle exec rspec
+
 # Build the gem
 gem build voiceml.gemspec
 ```

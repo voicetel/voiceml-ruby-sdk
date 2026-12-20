@@ -6,6 +6,7 @@ module VoiceML
   # One day's archive entry from `GET /Exports`.
   class Export
     include RawAttributes
+
     ATTRIBUTES = %w[date size uri].freeze
 
     attr_reader(*ATTRIBUTES.map(&:to_sym))
