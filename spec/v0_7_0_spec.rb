@@ -3,17 +3,17 @@
 require 'spec_helper'
 
 RSpec.describe 'VoiceML v0.7.0' do
-  let(:account_sid) { 'AC' + ('f' * 32) }
+  let(:account_sid) { "AC#{'f' * 32}" }
   let(:api_key)     { 'secret-key-1234' }
   let(:client)      { VoiceML::Client.new(account_sid: account_sid, api_key: api_key, base_url: base_url) }
   let(:base_url)    { 'https://voiceml.example.test' }
 
   def messages_path(*parts)
-    "/2010-04-01/Accounts/#{account_sid}/Messages#{parts.empty? ? '' : '/' + parts.join('/')}.json"
+    "/2010-04-01/Accounts/#{account_sid}/Messages#{"/#{parts.join('/')}" unless parts.empty?}.json"
   end
 
   def payments_path(call_sid, *parts)
-    "/2010-04-01/Accounts/#{account_sid}/Calls/#{call_sid}/Payments#{parts.empty? ? '' : '/' + parts.join('/')}.json"
+    "/2010-04-01/Accounts/#{account_sid}/Calls/#{call_sid}/Payments#{"/#{parts.join('/')}" unless parts.empty?}.json"
   end
 
   describe 'VoiceML::VERSION' do
@@ -36,7 +36,7 @@ RSpec.describe 'VoiceML v0.7.0' do
         .to_return(
           status: 201,
           body: {
-            sid: 'SM' + ('a' * 32),
+            sid: "SM#{'a' * 32}",
             account_sid: account_sid,
             api_version: '2010-04-01',
             to: '+14155550100',
@@ -65,7 +65,7 @@ RSpec.describe 'VoiceML v0.7.0' do
 
   describe '#messages.fetch' do
     it 'GETs /Messages/{Sid}.json' do
-      sid = 'SM' + ('b' * 32)
+      sid = "SM#{'b' * 32}"
       stub_request(:get, "#{base_url}#{messages_path(sid)}")
         .to_return(
           status: 200,
@@ -97,16 +97,16 @@ RSpec.describe 'VoiceML v0.7.0' do
     it 'sends To and DateSent</> filters as query parameters' do
       stub_request(:get, "#{base_url}#{messages_path}")
         .with(query: hash_including(
-          'To'         => '+14155550100',
-          'DateSent<'  => '2026-06-02',
-          'DateSent>'  => '2026-05-30'
+          'To' => '+14155550100',
+          'DateSent<' => '2026-06-02',
+          'DateSent>' => '2026-05-30'
         ))
         .to_return(
           status: 200,
           body: {
             messages: [
               {
-                sid: 'SM' + ('c' * 32),
+                sid: "SM#{'c' * 32}",
                 account_sid: account_sid,
                 api_version: '2010-04-01',
                 to: '+14155550100',
@@ -137,7 +137,7 @@ RSpec.describe 'VoiceML v0.7.0' do
 
   describe '#messages.update' do
     it 'POSTs Body= for redaction' do
-      sid = 'SM' + ('d' * 32)
+      sid = "SM#{'d' * 32}"
       stub_request(:post, "#{base_url}#{messages_path(sid)}")
         .with(body: hash_including('Body' => ''))
         .to_return(
@@ -165,7 +165,7 @@ RSpec.describe 'VoiceML v0.7.0' do
 
   describe '#messages.delete' do
     it 'DELETEs /Messages/{Sid}.json and returns nil' do
-      sid = 'SM' + ('e' * 32)
+      sid = "SM#{'e' * 32}"
       stub_request(:delete, "#{base_url}#{messages_path(sid)}")
         .to_return(status: 204, body: '')
 
@@ -177,10 +177,10 @@ RSpec.describe 'VoiceML v0.7.0' do
     it 'walks pages and yields every Message' do
       page0 = {
         messages: [
-          { 'sid' => 'SM' + ('1' * 32), 'account_sid' => account_sid,
+          { 'sid' => "SM#{'1' * 32}", 'account_sid' => account_sid,
             'status' => 'sent', 'num_segments' => '1', 'num_media' => '0',
             'direction' => 'outbound-api' },
-          { 'sid' => 'SM' + ('2' * 32), 'account_sid' => account_sid,
+          { 'sid' => "SM#{'2' * 32}", 'account_sid' => account_sid,
             'status' => 'sent', 'num_segments' => '1', 'num_media' => '0',
             'direction' => 'outbound-api' }
         ],
@@ -189,7 +189,7 @@ RSpec.describe 'VoiceML v0.7.0' do
       }
       page1 = {
         messages: [
-          { 'sid' => 'SM' + ('3' * 32), 'account_sid' => account_sid,
+          { 'sid' => "SM#{'3' * 32}", 'account_sid' => account_sid,
             'status' => 'sent', 'num_segments' => '1', 'num_media' => '0',
             'direction' => 'outbound-api' }
         ],
@@ -205,15 +205,14 @@ RSpec.describe 'VoiceML v0.7.0' do
         .to_return(status: 200, body: page1.to_json,
                    headers: { 'Content-Type' => 'application/json' })
 
-      collected = []
-      client.messages.each { |m| collected << m }
+      collected = client.messages.each.to_a
 
       expect(collected.length).to eq(3)
       expect(collected.map(&:sid)).to eq(%W[
-        SM#{'1' * 32}
-        SM#{'2' * 32}
-        SM#{'3' * 32}
-      ])
+                                           SM#{'1' * 32}
+                                           SM#{'2' * 32}
+                                           SM#{'3' * 32}
+                                         ])
     end
   end
 
@@ -222,22 +221,22 @@ RSpec.describe 'VoiceML v0.7.0' do
   # ---------------------------------------------------------------------------
   describe '#calls.start_payment' do
     it 'POSTs the form body with multiple Pay fields' do
-      call_sid = 'CA' + ('a' * 32)
-      payment_sid = 'PY' + ('a' * 32)
+      call_sid = "CA#{'a' * 32}"
+      payment_sid = "PY#{'a' * 32}"
 
       stub_request(:post, "#{base_url}#{payments_path(call_sid)}")
         .with(
           body: hash_including(
-            'IdempotencyKey'  => 'idem-1',
-            'StatusCallback'  => 'https://example.com/cb',
-            'ChargeAmount'    => '9.99',
-            'Currency'        => 'USD',
-            'PaymentMethod'   => 'credit-card',
-            'TokenType'       => 'one-time',
-            'PostalCode'      => 'true',
-            'SecurityCode'    => 'true',
-            'Timeout'         => '5',
-            'Confirmation'    => 'false'
+            'IdempotencyKey' => 'idem-1',
+            'StatusCallback' => 'https://example.com/cb',
+            'ChargeAmount' => '9.99',
+            'Currency' => 'USD',
+            'PaymentMethod' => 'credit-card',
+            'TokenType' => 'one-time',
+            'PostalCode' => 'true',
+            'SecurityCode' => 'true',
+            'Timeout' => '5',
+            'Confirmation' => 'false'
           ),
           headers: { 'Content-Type' => 'application/x-www-form-urlencoded' }
         )
@@ -257,16 +256,16 @@ RSpec.describe 'VoiceML v0.7.0' do
 
       payment = client.calls.start_payment(
         call_sid,
-        idempotency_key:  'idem-1',
-        status_callback:  'https://example.com/cb',
-        charge_amount:    '9.99',
-        currency:         'USD',
-        payment_method:   VoiceML::PaymentMethod::CREDIT_CARD,
-        token_type:       VoiceML::PaymentTokenType::ONE_TIME,
-        postal_code:      true,
-        security_code:    true,
-        timeout:          5,
-        confirmation:     false
+        idempotency_key: 'idem-1',
+        status_callback: 'https://example.com/cb',
+        charge_amount: '9.99',
+        currency: 'USD',
+        payment_method: VoiceML::PaymentMethod::CREDIT_CARD,
+        token_type: VoiceML::PaymentTokenType::ONE_TIME,
+        postal_code: true,
+        security_code: true,
+        timeout: 5,
+        confirmation: false
       )
 
       expect(payment).to be_a(VoiceML::CallPayment)
@@ -276,8 +275,8 @@ RSpec.describe 'VoiceML v0.7.0' do
   end
 
   describe '#calls.update_payment' do
-    let(:call_sid)    { 'CA' + ('b' * 32) }
-    let(:payment_sid) { 'PY' + ('b' * 32) }
+    let(:call_sid)    { "CA#{'b' * 32}" }
+    let(:payment_sid) { "PY#{'b' * 32}" }
     let(:response_body) do
       {
         sid: payment_sid,

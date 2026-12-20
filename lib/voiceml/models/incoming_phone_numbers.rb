@@ -13,6 +13,7 @@ module VoiceML
   # surfaced verbatim so strict-binding consumers can read e.g. `.capabilities['voice']`.
   class IncomingPhoneNumber
     include RawAttributes
+
     ATTRIBUTES = %w[
       sid account_sid phone_number friendly_name api_version uri
       voice_url voice_method voice_fallback_url voice_fallback_method

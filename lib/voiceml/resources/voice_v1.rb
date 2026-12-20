@@ -24,6 +24,7 @@ module VoiceML
   class VoiceV1IpRecordsResource
     include V1Pages
     include FieldMapping
+
     def initialize(transport)
       @transport = transport
     end
@@ -63,6 +64,7 @@ module VoiceML
   class VoiceV1SourceIpMappingsResource
     include V1Pages
     include FieldMapping
+
     def initialize(transport)
       @transport = transport
     end
@@ -86,7 +88,8 @@ module VoiceML
 
     def update(sid, sip_domain_sid:)
       form = { 'SipDomainSid' => sip_domain_sid }
-      VoiceV1SourceIpMapping.from_hash(@transport.request(:post, "/v1/SourceIpMappings/#{encode_path_segment(sid)}", form: form))
+      VoiceV1SourceIpMapping.from_hash(@transport.request(:post, "/v1/SourceIpMappings/#{encode_path_segment(sid)}",
+                                                          form: form))
     end
 
     def delete(sid)
@@ -99,6 +102,7 @@ module VoiceML
   class VoiceV1ByocTrunksResource
     include V1Pages
     include FieldMapping
+
     TRUNK_FIELDS = {
       'FriendlyName' => :friendly_name,
       'VoiceUrl' => :voice_url,
@@ -133,20 +137,21 @@ module VoiceML
     end
 
     def update(sid, **kwargs)
-      VoiceV1ByocTrunk.from_hash(@transport.request(:post, "/v1/ByocTrunks/#{encode_path_segment(sid)}", form: form_params(TRUNK_FIELDS, kwargs)))
+      VoiceV1ByocTrunk.from_hash(@transport.request(:post, "/v1/ByocTrunks/#{encode_path_segment(sid)}",
+                                                    form: form_params(TRUNK_FIELDS, kwargs)))
     end
 
     def delete(sid)
       @transport.request(:delete, "/v1/ByocTrunks/#{encode_path_segment(sid)}")
       nil
     end
-
   end
 
   # /v1/ConnectionPolicies + /v1/ConnectionPolicies/{Sid} + nested /Targets
   class VoiceV1ConnectionPoliciesResource
     include V1Pages
     include FieldMapping
+
     TARGET_FIELDS = {
       'Target' => :target,
       'FriendlyName' => :friendly_name,
@@ -180,7 +185,8 @@ module VoiceML
     def update(sid, friendly_name: nil)
       form = {}
       form['FriendlyName'] = friendly_name unless friendly_name.nil?
-      VoiceV1ConnectionPolicy.from_hash(@transport.request(:post, "/v1/ConnectionPolicies/#{encode_path_segment(sid)}", form: form))
+      VoiceV1ConnectionPolicy.from_hash(@transport.request(:post, "/v1/ConnectionPolicies/#{encode_path_segment(sid)}",
+                                                           form: form))
     end
 
     def delete(sid)
@@ -195,7 +201,8 @@ module VoiceML
       params['Page'] = page unless page.nil?
       params['PageToken'] = page_token unless page_token.nil?
       VoiceV1ConnectionPolicyTargetList.new(
-        @transport.request(:get, "/v1/ConnectionPolicies/#{encode_path_segment(connection_policy_sid)}/Targets", params: params)
+        @transport.request(:get, "/v1/ConnectionPolicies/#{encode_path_segment(connection_policy_sid)}/Targets",
+                           params: params)
       )
     end
 
@@ -209,19 +216,21 @@ module VoiceML
 
     def fetch_target(connection_policy_sid, sid)
       VoiceV1ConnectionPolicyTarget.from_hash(
-        @transport.request(:get, "/v1/ConnectionPolicies/#{encode_path_segment(connection_policy_sid)}/Targets/#{encode_path_segment(sid)}")
+        @transport.request(:get,
+                           segment_path('/v1/ConnectionPolicies', connection_policy_sid, 'Targets', sid))
       )
     end
 
     def update_target(connection_policy_sid, sid, **kwargs)
       VoiceV1ConnectionPolicyTarget.from_hash(
-        @transport.request(:post, "/v1/ConnectionPolicies/#{encode_path_segment(connection_policy_sid)}/Targets/#{encode_path_segment(sid)}",
+        @transport.request(:post, segment_path('/v1/ConnectionPolicies', connection_policy_sid, 'Targets', sid),
                            form: build_target_form(kwargs))
       )
     end
 
     def delete_target(connection_policy_sid, sid)
-      @transport.request(:delete, "/v1/ConnectionPolicies/#{encode_path_segment(connection_policy_sid)}/Targets/#{encode_path_segment(sid)}")
+      @transport.request(:delete,
+                         segment_path('/v1/ConnectionPolicies', connection_policy_sid, 'Targets', sid))
       nil
     end
 
@@ -265,7 +274,10 @@ module VoiceML
 
     def update_settings(dialing_permissions_inheritance: nil)
       form = {}
-      form['DialingPermissionsInheritance'] = dialing_permissions_inheritance unless dialing_permissions_inheritance.nil?
+      unless dialing_permissions_inheritance.nil?
+        form['DialingPermissionsInheritance'] =
+          dialing_permissions_inheritance
+      end
       VoiceV1DialingPermissionsSettings.from_hash(@transport.request(:post, '/v1/Settings', form: form))
     end
 

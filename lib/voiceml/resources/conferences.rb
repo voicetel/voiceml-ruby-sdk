@@ -15,7 +15,7 @@ module VoiceML
 
     UPDATE_PARTICIPANT_FIELDS = {
       'Muted' => :muted,
-      'Hold'  => :hold,
+      'Hold' => :hold,
       'HoldUrl' => :hold_url,
       'HoldMethod' => :hold_method,
       'AnnounceUrl' => :announce_url,
@@ -41,45 +41,45 @@ module VoiceML
     }.freeze
 
     CREATE_PARTICIPANT_FIELDS = {
-      'From'                            => :from,
-      'To'                              => :to,
-      'Label'                           => :label,
-      'Muted'                           => :muted,
-      'StartConferenceOnEnter'          => :start_conference_on_enter,
-      'EndConferenceOnExit'             => :end_conference_on_exit,
-      'CallSidToCoach'                  => :call_sid_to_coach,
-      'ClientNotificationUrl'           => :client_notification_url,
-      'Coaching'                        => :coaching,
-      'TimeLimit'                       => :time_limit,
-      'Timeout'                         => :timeout,
-      'StatusCallback'                  => :status_callback,
-      'StatusCallbackMethod'            => :status_callback_method,
-      'StatusCallbackEvent'             => :status_callback_event,
-      'ConferenceStatusCallback'        => :conference_status_callback,
-      'ConferenceStatusCallbackMethod'  => :conference_status_callback_method,
-      'ConferenceStatusCallbackEvent'   => :conference_status_callback_event,
-      'Beep'                            => :beep,
-      'WaitUrl'                         => :wait_url,
-      'WaitMethod'                      => :wait_method,
-      'MaxParticipants'                 => :max_participants,
-      'Record'                          => :record,
-      'RecordingChannels'               => :recording_channels,
-      'RecordingTrack'                  => :recording_track,
-      'RecordingStatusCallback'         => :recording_status_callback,
-      'RecordingStatusCallbackMethod'   => :recording_status_callback_method,
-      'Trim'                            => :trim,
-      'ConferenceRecord'                => :conference_record,
-      'ConferenceTrim'                  => :conference_trim,
+      'From' => :from,
+      'To' => :to,
+      'Label' => :label,
+      'Muted' => :muted,
+      'StartConferenceOnEnter' => :start_conference_on_enter,
+      'EndConferenceOnExit' => :end_conference_on_exit,
+      'CallSidToCoach' => :call_sid_to_coach,
+      'ClientNotificationUrl' => :client_notification_url,
+      'Coaching' => :coaching,
+      'TimeLimit' => :time_limit,
+      'Timeout' => :timeout,
+      'StatusCallback' => :status_callback,
+      'StatusCallbackMethod' => :status_callback_method,
+      'StatusCallbackEvent' => :status_callback_event,
+      'ConferenceStatusCallback' => :conference_status_callback,
+      'ConferenceStatusCallbackMethod' => :conference_status_callback_method,
+      'ConferenceStatusCallbackEvent' => :conference_status_callback_event,
+      'Beep' => :beep,
+      'WaitUrl' => :wait_url,
+      'WaitMethod' => :wait_method,
+      'MaxParticipants' => :max_participants,
+      'Record' => :record,
+      'RecordingChannels' => :recording_channels,
+      'RecordingTrack' => :recording_track,
+      'RecordingStatusCallback' => :recording_status_callback,
+      'RecordingStatusCallbackMethod' => :recording_status_callback_method,
+      'Trim' => :trim,
+      'ConferenceRecord' => :conference_record,
+      'ConferenceTrim' => :conference_trim,
       'ConferenceRecordingStatusCallback' => :conference_recording_status_callback,
       'ConferenceRecordingStatusCallbackMethod' => :conference_recording_status_callback_method,
       'ConferenceRecordingStatusCallbackEvent' => :conference_recording_status_callback_event,
-      'MachineDetection'                => :machine_detection,
-      'MachineDetectionTimeout'         => :machine_detection_timeout,
+      'MachineDetection' => :machine_detection,
+      'MachineDetectionTimeout' => :machine_detection_timeout,
       'MachineDetectionSpeechThreshold' => :machine_detection_speech_threshold,
       'MachineDetectionSpeechEndThreshold' => :machine_detection_speech_end_threshold,
-      'MachineDetectionSilenceTimeout'  => :machine_detection_silence_timeout,
-      'AmdStatusCallback'               => :amd_status_callback,
-      'AmdStatusCallbackMethod'         => :amd_status_callback_method
+      'MachineDetectionSilenceTimeout' => :machine_detection_silence_timeout,
+      'AmdStatusCallback' => :amd_status_callback,
+      'AmdStatusCallbackMethod' => :amd_status_callback_method
     }.freeze
 
     UPDATE_RECORDING_FIELDS = {
@@ -94,21 +94,21 @@ module VoiceML
     }.freeze
 
     LIST_PARTICIPANTS_FIELDS = {
-      'Muted'    => :muted,
-      'Hold'     => :hold,
+      'Muted' => :muted,
+      'Hold' => :hold,
       'Coaching' => :coaching,
-      'Page'     => :page,
+      'Page' => :page,
       'PageSize' => :page_size,
       'PageToken' => :page_token
     }.freeze
 
     LIST_CALL_RECORDINGS_FIELDS = {
-      'DateCreated'   => :date_created,
-      'DateCreated<'  => :date_created_lt,
-      'DateCreated>'  => :date_created_gt,
-      'Page'          => :page,
-      'PageSize'      => :page_size,
-      'PageToken'     => :page_token
+      'DateCreated' => :date_created,
+      'DateCreated<' => :date_created_lt,
+      'DateCreated>' => :date_created_gt,
+      'Page' => :page,
+      'PageSize' => :page_size,
+      'PageToken' => :page_token
     }.freeze
 
     # @return [VoiceML::ConferenceList]
@@ -120,10 +120,10 @@ module VoiceML
 
     # @yield [VoiceML::Conference]
     # @return [Enumerator<VoiceML::Conference>] when no block given
-    def each(**kwargs, &block)
-      return enum_for(:each, **kwargs) unless block
+    def each(**, &block)
+      return enum_for(:each, **) unless block
 
-      page = list(**kwargs)
+      page = list(**)
       loop do
         page.conferences.each(&block)
         nxt = next_page(page)
@@ -151,8 +151,8 @@ module VoiceML
     # End a live conference: {#update} with `status: "completed"` (the only
     # status the API accepts). Other {#update} kwargs pass through.
     # @return [VoiceML::Conference]
-    def end_conference(conference_sid, status: 'completed', **kwargs)
-      update(conference_sid, **kwargs, status: status)
+    def end_conference(conference_sid, status: 'completed', **)
+      update(conference_sid, **, status: status)
     end
 
     # --- Participants ---

@@ -110,7 +110,8 @@ module VoiceML
     # @return [VoiceML::MessagingServicePhoneNumber]
     def fetch_phone_number(chat_service_sid, sid)
       MessagingServicePhoneNumber.from_hash(
-        @transport.request(:get, "/v1/Services/#{encode_path_segment(chat_service_sid)}/PhoneNumbers/#{encode_path_segment(sid)}")
+        @transport.request(:get,
+                           segment_path('/v1/Services', chat_service_sid, 'PhoneNumbers', sid))
       )
     end
 
@@ -118,7 +119,8 @@ module VoiceML
     #
     # @return [nil]
     def delete_phone_number(chat_service_sid, sid)
-      @transport.request(:delete, "/v1/Services/#{encode_path_segment(chat_service_sid)}/PhoneNumbers/#{encode_path_segment(sid)}")
+      @transport.request(:delete,
+                         segment_path('/v1/Services', chat_service_sid, 'PhoneNumbers', sid))
       nil
     end
   end

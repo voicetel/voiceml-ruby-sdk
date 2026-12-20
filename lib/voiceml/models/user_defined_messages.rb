@@ -9,6 +9,7 @@ module VoiceML
   # association.
   class UserDefinedMessage
     include RawAttributes
+
     ATTRIBUTES = %w[
       sid account_sid call_sid date_created
     ].freeze
@@ -33,6 +34,7 @@ module VoiceML
   # A webhook subscription to user-defined messages on one in-progress call.
   class UserDefinedMessageSubscription
     include RawAttributes
+
     ATTRIBUTES = %w[sid account_sid call_sid date_created uri].freeze
 
     attr_reader(*ATTRIBUTES.map(&:to_sym))

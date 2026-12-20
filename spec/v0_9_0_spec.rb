@@ -7,29 +7,29 @@ require 'spec_helper'
 # client, that paths/methods match the spec, and that snake_case kwargs map to
 # the PascalCase wire field names the server expects.
 RSpec.describe 'VoiceML v0.9.0 — Voice v1, Conversations v1, Routes V2 PhoneNumber' do
-  let(:account_sid) { 'AC' + ('a' * 32) }
+  let(:account_sid) { "AC#{'a' * 32}" }
   let(:api_key)     { 'secret-key-9000' }
   let(:client)      { VoiceML::Client.new(account_sid: account_sid, api_key: api_key, base_url: base_url) }
   let(:base_url)    { 'https://voiceml.example.test' }
 
-  let(:il_sid) { 'IL' + ('1' * 32) }
-  let(:ib_sid) { 'IB' + ('2' * 32) }
-  let(:by_sid) { 'BY' + ('3' * 32) }
-  let(:ny_sid) { 'NY' + ('4' * 32) }
-  let(:ne_sid) { 'NE' + ('5' * 32) }
-  let(:sd_sid) { 'SD' + ('6' * 32) }
+  let(:il_sid) { "IL#{'1' * 32}" }
+  let(:ib_sid) { "IB#{'2' * 32}" }
+  let(:by_sid) { "BY#{'3' * 32}" }
+  let(:ny_sid) { "NY#{'4' * 32}" }
+  let(:ne_sid) { "NE#{'5' * 32}" }
+  let(:sd_sid) { "SD#{'6' * 32}" }
 
-  let(:ch_sid) { 'CH' + ('7' * 32) }
-  let(:im_sid) { 'IM' + ('8' * 32) }
-  let(:mb_sid) { 'MB' + ('9' * 32) }
-  let(:dy_sid) { 'DY' + ('a' * 32) }
-  let(:wh_sid) { 'WH' + ('b' * 32) }
-  let(:rl_sid) { 'RL' + ('c' * 32) }
-  let(:us_sid) { 'US' + ('d' * 32) }
-  let(:cr_sid) { 'CR' + ('e' * 32) }
-  let(:ig_sid) { 'IG' + ('f' * 32) }
-  let(:is_sid) { 'IS' + ('0' * 32) }
-  let(:qq_sid) { 'QQ' + ('1' * 32) }
+  let(:ch_sid) { "CH#{'7' * 32}" }
+  let(:im_sid) { "IM#{'8' * 32}" }
+  let(:mb_sid) { "MB#{'9' * 32}" }
+  let(:dy_sid) { "DY#{'a' * 32}" }
+  let(:wh_sid) { "WH#{'b' * 32}" }
+  let(:rl_sid) { "RL#{'c' * 32}" }
+  let(:us_sid) { "US#{'d' * 32}" }
+  let(:cr_sid) { "CR#{'e' * 32}" }
+  let(:ig_sid) { "IG#{'f' * 32}" }
+  let(:is_sid) { "IS#{'0' * 32}" }
+  let(:qq_sid) { "QQ#{'1' * 32}" }
 
   let(:phone_number) { '+14155550100' }
 
@@ -81,8 +81,8 @@ RSpec.describe 'VoiceML v0.9.0 — Voice v1, Conversations v1, Routes V2 PhoneNu
     it 'create POSTs IpAddress + FriendlyName + CidrPrefixLength' do
       stub_request(:post, "#{base_url}/v1/IpRecords")
         .with(body: hash_including('IpAddress' => '203.0.113.10',
-                                    'FriendlyName' => 'carrier-a',
-                                    'CidrPrefixLength' => '32'))
+                                   'FriendlyName' => 'carrier-a',
+                                   'CidrPrefixLength' => '32'))
         .to_return(status: 201, body: body, headers: { 'Content-Type' => 'application/json' })
       rec = client.voice_v1.ip_records.create(ip_address: '203.0.113.10',
                                               friendly_name: 'carrier-a',
@@ -150,18 +150,18 @@ RSpec.describe 'VoiceML v0.9.0 — Voice v1, Conversations v1, Routes V2 PhoneNu
     it 'create maps snake_case to PascalCase wire fields' do
       stub_request(:post, "#{base_url}/v1/ByocTrunks")
         .with(body: hash_including('FriendlyName' => 'carrier-x',
-                                    'VoiceUrl' => 'https://hooks/voice',
-                                    'VoiceMethod' => 'POST',
-                                    'ConnectionPolicySid' => ny_sid,
-                                    'FromDomainSid' => sd_sid,
-                                    'CnamLookupEnabled' => 'true'))
+                                   'VoiceUrl' => 'https://hooks/voice',
+                                   'VoiceMethod' => 'POST',
+                                   'ConnectionPolicySid' => ny_sid,
+                                   'FromDomainSid' => sd_sid,
+                                   'CnamLookupEnabled' => 'true'))
         .to_return(status: 201, body: body, headers: { 'Content-Type' => 'application/json' })
       t = client.voice_v1.byoc_trunks.create(friendly_name: 'carrier-x',
-                                              voice_url: 'https://hooks/voice',
-                                              voice_method: 'POST',
-                                              connection_policy_sid: ny_sid,
-                                              from_domain_sid: sd_sid,
-                                              cnam_lookup_enabled: true)
+                                             voice_url: 'https://hooks/voice',
+                                             voice_method: 'POST',
+                                             connection_policy_sid: ny_sid,
+                                             from_domain_sid: sd_sid,
+                                             cnam_lookup_enabled: true)
       expect(t.sid).to eq(by_sid)
     end
   end
@@ -188,11 +188,12 @@ RSpec.describe 'VoiceML v0.9.0 — Voice v1, Conversations v1, Routes V2 PhoneNu
     it 'create_target POSTs to /Targets with Target/Priority/Weight/Enabled' do
       stub_request(:post, "#{base_url}/v1/ConnectionPolicies/#{ny_sid}/Targets")
         .with(body: hash_including('Target' => 'sip:edge@example.com',
-                                    'Priority' => '10', 'Weight' => '5',
-                                    'Enabled' => 'true'))
+                                   'Priority' => '10', 'Weight' => '5',
+                                   'Enabled' => 'true'))
         .to_return(status: 201, body: target_body, headers: { 'Content-Type' => 'application/json' })
-      t = client.voice_v1.connection_policies.create_target(ny_sid,
-            target: 'sip:edge@example.com', priority: 10, weight: 5, enabled: true)
+      t = client.voice_v1.connection_policies.create_target(
+        ny_sid, target: 'sip:edge@example.com', priority: 10, weight: 5, enabled: true
+      )
       expect(t.sid).to eq(ne_sid)
       expect(t.priority).to eq(10)
     end
@@ -243,13 +244,13 @@ RSpec.describe 'VoiceML v0.9.0 — Voice v1, Conversations v1, Routes V2 PhoneNu
       stub_request(:post, "#{base_url}/v1/Conversations")
         .with(body: hash_including(
           'FriendlyName' => 'Support thread',
-          'UniqueName'   => 'support-1',
-          'State'        => 'active',
-          'Attributes'   => '{"priority":"high"}',
+          'UniqueName' => 'support-1',
+          'State' => 'active',
+          'Attributes' => '{"priority":"high"}',
           'Timers.Inactive' => 'PT1H',
-          'Timers.Closed'   => 'PT24H',
+          'Timers.Closed' => 'PT24H',
           'Bindings.Email.Address' => 'support@example.com',
-          'Bindings.Email.Name'    => 'Support'
+          'Bindings.Email.Name' => 'Support'
         ))
         .to_return(status: 201, body: conv_body, headers: { 'Content-Type' => 'application/json' })
       c = client.conversations_v1.conversations.create(
@@ -313,7 +314,7 @@ RSpec.describe 'VoiceML v0.9.0 — Voice v1, Conversations v1, Routes V2 PhoneNu
         .with(body: hash_including('Author' => '+14155550103', 'Body' => 'Hello'))
         .to_return(status: 201, body: msg_body, headers: { 'Content-Type' => 'application/json' })
       m = client.conversations_v1.conversations.create_message(ch_sid,
-            author: '+14155550103', body: 'Hello')
+                                                               author: '+14155550103', body: 'Hello')
       expect(m.sid).to eq(im_sid)
       expect(m.index).to eq(0)
     end
@@ -321,23 +322,24 @@ RSpec.describe 'VoiceML v0.9.0 — Voice v1, Conversations v1, Routes V2 PhoneNu
     it 'create_participant POSTs MessagingBinding.Address' do
       stub_request(:post, "#{base_url}/v1/Conversations/#{ch_sid}/Participants")
         .with(body: hash_including('Identity' => 'alice',
-                                    'MessagingBinding.Address' => '+14155550101'))
+                                   'MessagingBinding.Address' => '+14155550101'))
         .to_return(status: 201, body: participant_body, headers: { 'Content-Type' => 'application/json' })
-      p = client.conversations_v1.conversations.create_participant(ch_sid,
-            identity: 'alice', messaging_binding_address: '+14155550101')
+      p = client.conversations_v1.conversations.create_participant(
+        ch_sid, identity: 'alice', messaging_binding_address: '+14155550101'
+      )
       expect(p.sid).to eq(mb_sid)
     end
 
     it 'create_webhook POSTs Target + Configuration.Url' do
       stub_request(:post, "#{base_url}/v1/Conversations/#{ch_sid}/Webhooks")
         .with(body: hash_including('Target' => 'webhook',
-                                    'Configuration.Url' => 'https://example.com/hook',
-                                    'Configuration.Method' => 'POST'))
+                                   'Configuration.Url' => 'https://example.com/hook',
+                                   'Configuration.Method' => 'POST'))
         .to_return(status: 201, body: webhook_body, headers: { 'Content-Type' => 'application/json' })
       w = client.conversations_v1.conversations.create_webhook(ch_sid,
-            target: 'webhook',
-            configuration_url: 'https://example.com/hook',
-            configuration_method: 'POST')
+                                                               target: 'webhook',
+                                                               configuration_url: 'https://example.com/hook',
+                                                               configuration_method: 'POST')
       expect(w.sid).to eq(wh_sid)
     end
 
@@ -361,9 +363,11 @@ RSpec.describe 'VoiceML v0.9.0 — Voice v1, Conversations v1, Routes V2 PhoneNu
 
     it 'create POSTs FriendlyName + Type + repeated Permission' do
       stub_request(:post, "#{base_url}/v1/Roles")
-        .with { |req| req.body.include?('FriendlyName=admin') &&
-                       req.body.include?('Type=conversation') &&
-                       req.body.scan('Permission=').length == 2 }
+        .with do |req|
+        req.body.include?('FriendlyName=admin') &&
+          req.body.include?('Type=conversation') &&
+          req.body.scan('Permission=').length == 2
+      end
         .to_return(status: 201, body: role_body, headers: { 'Content-Type' => 'application/json' })
       r = client.conversations_v1.roles.create(
         friendly_name: 'admin', type: 'conversation',
@@ -388,8 +392,8 @@ RSpec.describe 'VoiceML v0.9.0 — Voice v1, Conversations v1, Routes V2 PhoneNu
     it 'create POSTs Identity + FriendlyName + RoleSid' do
       stub_request(:post, "#{base_url}/v1/Users")
         .with(body: hash_including('Identity' => 'alice',
-                                    'FriendlyName' => 'Alice',
-                                    'RoleSid' => rl_sid))
+                                   'FriendlyName' => 'Alice',
+                                   'RoleSid' => rl_sid))
         .to_return(status: 201, body: user_body, headers: { 'Content-Type' => 'application/json' })
       u = client.conversations_v1.users.create(identity: 'alice', friendly_name: 'Alice', role_sid: rl_sid)
       expect(u.sid).to eq(us_sid)
@@ -413,8 +417,8 @@ RSpec.describe 'VoiceML v0.9.0 — Voice v1, Conversations v1, Routes V2 PhoneNu
     it 'create POSTs Type + FriendlyName + Sandbox' do
       stub_request(:post, "#{base_url}/v1/Credentials")
         .with(body: hash_including('Type' => 'apn',
-                                    'FriendlyName' => 'ios-prod',
-                                    'Sandbox' => 'true'))
+                                   'FriendlyName' => 'ios-prod',
+                                   'Sandbox' => 'true'))
         .to_return(status: 201, body: cred_body, headers: { 'Content-Type' => 'application/json' })
       c = client.conversations_v1.credentials.create(type: 'apn', friendly_name: 'ios-prod', sandbox: true)
       expect(c.sid).to eq(cr_sid)
@@ -456,25 +460,25 @@ RSpec.describe 'VoiceML v0.9.0 — Voice v1, Conversations v1, Routes V2 PhoneNu
         .to_return(status: 200, body: cfg_wh_body, headers: { 'Content-Type' => 'application/json' })
       stub_request(:post, "#{base_url}/v1/Configuration/Webhooks")
         .with(body: hash_including('Method' => 'POST',
-                                    'PreWebhookUrl' => 'https://example.com/pre',
-                                    'Target' => 'webhook'))
+                                   'PreWebhookUrl' => 'https://example.com/pre',
+                                   'Target' => 'webhook'))
         .to_return(status: 200, body: cfg_wh_body, headers: { 'Content-Type' => 'application/json' })
 
       expect(client.conversations_v1.configuration.fetch_webhooks.target).to eq('webhook')
       client.conversations_v1.configuration.update_webhooks(method: 'POST',
-                                                             pre_webhook_url: 'https://example.com/pre',
-                                                             target: 'webhook')
+                                                            pre_webhook_url: 'https://example.com/pre',
+                                                            target: 'webhook')
     end
 
     it 'create_address POSTs Type + Address + AutoCreation.* + AddressCountry' do
       stub_request(:post, "#{base_url}/v1/Configuration/Addresses")
         .with(body: hash_including('Type' => 'sms',
-                                    'Address' => '+14155550100',
-                                    'FriendlyName' => 'Inbound SMS',
-                                    'AutoCreation.Enabled' => 'true',
-                                    'AutoCreation.Type' => 'webhook',
-                                    'AutoCreation.WebhookUrl' => 'https://example.com/auto',
-                                    'AddressCountry' => 'US'))
+                                   'Address' => '+14155550100',
+                                   'FriendlyName' => 'Inbound SMS',
+                                   'AutoCreation.Enabled' => 'true',
+                                   'AutoCreation.Type' => 'webhook',
+                                   'AutoCreation.WebhookUrl' => 'https://example.com/auto',
+                                   'AddressCountry' => 'US'))
         .to_return(status: 201, body: addr_body, headers: { 'Content-Type' => 'application/json' })
       a = client.conversations_v1.configuration.create_address(
         type: 'sms', address: '+14155550100', friendly_name: 'Inbound SMS',
@@ -516,8 +520,10 @@ RSpec.describe 'VoiceML v0.9.0 — Voice v1, Conversations v1, Routes V2 PhoneNu
       conv = { sid: ch_sid, account_sid: account_sid, state: 'active', attributes: '{}',
                date_created: 'x', date_updated: 'x', url: 'x' }.to_json
       stub_request(:post, "#{base_url}/v1/ConversationWithParticipants")
-        .with { |req| req.body.include?('FriendlyName=group-chat') &&
-                       req.body.scan('Participant=').length == 2 }
+        .with do |req|
+        req.body.include?('FriendlyName=group-chat') &&
+          req.body.scan('Participant=').length == 2
+      end
         .to_return(status: 201, body: conv, headers: { 'Content-Type' => 'application/json' })
       c = client.conversations_v1.conversation_with_participants.create(
         friendly_name: 'group-chat',

@@ -6,6 +6,7 @@ module VoiceML
   # A Twilio-compatible Queue resource.
   class Queue
     include RawAttributes
+
     ATTRIBUTES = %w[
       sid account_sid friendly_name current_size max_size
       average_wait_time date_created date_updated uri
@@ -49,6 +50,7 @@ module VoiceML
   # A member (call) waiting in a queue.
   class QueueMember
     include RawAttributes
+
     ATTRIBUTES = %w[
       call_sid queue_sid account_sid date_enqueued wait_time position uri
     ].freeze

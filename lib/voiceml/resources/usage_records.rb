@@ -9,13 +9,13 @@ module VoiceML
   # `ThisMonth`, `Today`, `Yearly`, `Yesterday`) the API offers.
   class UsageRecordsResource < BaseResource
     LIST_FIELDS = {
-      'Category'          => :category,
-      'StartDate'         => :start_date,
-      'EndDate'           => :end_date,
+      'Category' => :category,
+      'StartDate' => :start_date,
+      'EndDate' => :end_date,
       'IncludeSubaccounts' => :include_subaccounts,
-      'Page'              => :page,
-      'PageSize'          => :page_size,
-      'PageToken'         => :page_token
+      'Page' => :page,
+      'PageSize' => :page_size,
+      'PageToken' => :page_token
     }.freeze
 
     WINDOWS = {

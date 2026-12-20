@@ -11,6 +11,7 @@ module VoiceML
   # the call fails 403.
   class CallPayment
     include RawAttributes
+
     ATTRIBUTES = %w[
       sid account_sid call_sid
       date_created date_updated uri

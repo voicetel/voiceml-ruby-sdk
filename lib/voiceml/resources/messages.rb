@@ -26,14 +26,14 @@ module VoiceML
     }.freeze
 
     LIST_FIELDS = {
-      'To'         => :to,
-      'From'       => :from,
-      'DateSent'   => :date_sent,
-      'DateSent<'  => :date_sent_lt,
-      'DateSent>'  => :date_sent_gt,
-      'Page'       => :page,
-      'PageSize'   => :page_size,
-      'PageToken'  => :page_token
+      'To' => :to,
+      'From' => :from,
+      'DateSent' => :date_sent,
+      'DateSent<' => :date_sent_lt,
+      'DateSent>' => :date_sent_gt,
+      'Page' => :page,
+      'PageSize' => :page_size,
+      'PageToken' => :page_token
     }.freeze
 
     UPDATE_FIELDS = {
@@ -95,10 +95,10 @@ module VoiceML
     #
     # @yield [VoiceML::Message]
     # @return [Enumerator<VoiceML::Message>] when no block given
-    def each(**kwargs, &block)
-      return enum_for(:each, **kwargs) unless block
+    def each(**, &block)
+      return enum_for(:each, **) unless block
 
-      page = list(**kwargs)
+      page = list(**)
       loop do
         page.messages.each(&block)
         nxt = next_page(page)

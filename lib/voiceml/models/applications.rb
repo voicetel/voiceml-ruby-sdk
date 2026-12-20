@@ -6,6 +6,7 @@ module VoiceML
   # Persistent TwiML+callback bundle dispatched by `<Dial><Application>`.
   class Application
     include RawAttributes
+
     ATTRIBUTES = %w[
       sid account_sid friendly_name api_version voice_url voice_method
       voice_fallback_url voice_fallback_method voice_caller_id_lookup

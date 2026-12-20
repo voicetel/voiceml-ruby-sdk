@@ -4,6 +4,11 @@
 
 Built against the canonical OpenAPI 0.9.8 contract (346 operations).
 
+### Breaking changes
+- **Ruby 3.1 and 3.2 are no longer supported**; the gem requires Ruby 3.3 or
+  later. Both versions are past end of life, and the test toolchain's
+  Addressable 2.10 prints a deprecation notice on them.
+
 ### Added
 - `conferences.update(conference_sid, status:, announce_url:, announce_method:)`
   with every field optional; `end_conference` now delegates to it and passes
@@ -41,8 +46,9 @@ Built against the canonical OpenAPI 0.9.8 contract (346 operations).
   `VoiceMethod`.
 - `PricingPhoneNumberCountry#phone_number_prices` is `nil` when the API
   answers `null` (an ISO country with no pricing data), instead of `[]`.
-- Requires Ruby 3.3 or later: the test toolchain's Addressable 2.10 prints a
-  deprecation notice on Ruby 3.1 and 3.2, both past end of life.
+- Development dependencies (rake, rspec, webmock, and the new rubocop) moved
+  from the gemspec to the Gemfile; `Gemfile.lock` is now committed. The gem
+  itself still has no runtime dependencies.
 
 ## [0.9.5] - 2026-10-21
 

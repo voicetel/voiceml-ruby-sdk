@@ -24,8 +24,4 @@ Gem::Specification.new do |spec|
     'changelog_uri' => 'https://github.com/voicetel/voiceml-ruby-sdk/releases',
     'rubygems_mfa_required' => 'true'
   }
-
-  spec.add_development_dependency 'rake',    '~> 13.0'
-  spec.add_development_dependency 'rspec',   '~> 3.13'
-  spec.add_development_dependency 'webmock', '~> 5.0'
 end

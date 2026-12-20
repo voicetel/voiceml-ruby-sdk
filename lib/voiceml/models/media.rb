@@ -9,6 +9,7 @@ module VoiceML
   # the media back to its parent Message (SM... sid).
   class Media
     include RawAttributes
+
     ATTRIBUTES = %w[
       sid account_sid parent_sid content_type
       date_created date_updated uri

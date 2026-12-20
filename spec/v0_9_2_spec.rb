@@ -9,7 +9,7 @@ require 'spec_helper'
 # disambiguates it from Conversation Service on the shared `/v1/Services` path).
 # Pricing rides the default host. Host derivation is unit-tested directly.
 RSpec.describe 'VoiceML v0.9.2 — per-product hosts, Messaging Service, Pricing' do
-  let(:account_sid) { 'AC' + ('f' * 32) }
+  let(:account_sid) { "AC#{'f' * 32}" }
   let(:api_key)     { 'secret-key-1234' }
   let(:client)      { VoiceML::Client.new(account_sid: account_sid, api_key: api_key) }
 
@@ -92,7 +92,7 @@ RSpec.describe 'VoiceML v0.9.2 — per-product hosts, Messaging Service, Pricing
   # Messaging Service — CRUD on the messaging host
   # ===========================================================================
   describe 'Messaging Service CRUD on the messaging host' do
-    let(:sid) { 'MG' + ('1' * 32) }
+    let(:sid) { "MG#{'1' * 32}" }
     let(:service_body) do
       { sid: sid, account_sid: account_sid, friendly_name: 'alerts',
         inbound_request_url: 'https://example.com/in', sticky_sender: true,

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require_relative "base"
+require_relative 'base'
 
 require_relative '../models/pricing'
 
@@ -44,6 +44,7 @@ module VoiceML
   class PricingCountriesResource
     include V1Pages
     include FieldMapping
+
     def initialize(transport, base_path, model)
       @transport = transport
       @base      = base_path
@@ -67,6 +68,7 @@ module VoiceML
   class PricingV1VoiceNumbersResource
     include V1Pages
     include FieldMapping
+
     def initialize(transport)
       @transport = transport
     end
@@ -82,6 +84,7 @@ module VoiceML
   class PricingV2VoiceNumbersResource
     include V1Pages
     include FieldMapping
+
     def initialize(transport)
       @transport = transport
     end
@@ -100,6 +103,7 @@ module VoiceML
   class PricingV2TrunkingNumbersResource
     include V1Pages
     include FieldMapping
+
     def initialize(transport)
       @transport = transport
     end

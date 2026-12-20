@@ -15,7 +15,7 @@ require 'spec_helper'
 #     (the old wire name was never read by the server), plus SpeechModel,
 #     EnableAutomaticPunctuation and IntelligenceService
 RSpec.describe 'VoiceML v0.9.5 — spec 0.9.4 request fields' do
-  let(:account_sid) { 'AC' + ('f' * 32) }
+  let(:account_sid) { "AC#{'f' * 32}" }
   let(:api_key)     { 'secret-key-1234' }
   let(:client)      { VoiceML::Client.new(account_sid: account_sid, api_key: api_key, base_url: base_url) }
   let(:base_url)    { 'https://voiceml.example.test' }
@@ -29,7 +29,7 @@ RSpec.describe 'VoiceML v0.9.5 — spec 0.9.4 request fields' do
   # ===========================================================================
   describe '#calls.create' do
     it 'sends time_limit as the integer-to-string TimeLimit form field' do
-      call_sid = 'CA' + ('a' * 32)
+      call_sid = "CA#{'a' * 32}"
       stub = stub_request(:post, "#{base_url}#{api_path('Calls')}")
              .with(body: hash_including(
                'To' => '+14155550100', 'From' => '+14155550101',
@@ -60,7 +60,7 @@ RSpec.describe 'VoiceML v0.9.5 — spec 0.9.4 request fields' do
   # ===========================================================================
   describe '#conferences.create_participant' do
     it 'sends the conference-level status callback triple as PascalCase form keys' do
-      conf_sid = 'CF' + ('f' * 32)
+      conf_sid = "CF#{'f' * 32}"
       stub = stub_request(:post, "#{base_url}#{api_path('Conferences', conf_sid, 'Participants')}")
              .with(body: hash_including(
                'From' => '+14155550101', 'To' => '+14155550100',
@@ -69,7 +69,7 @@ RSpec.describe 'VoiceML v0.9.5 — spec 0.9.4 request fields' do
                'ConferenceStatusCallbackEvent' => 'start,end'
              ))
              .to_return(status: 201,
-                        body: { call_sid: 'CA' + ('f' * 32), conference_sid: conf_sid,
+                        body: { call_sid: "CA#{'f' * 32}", conference_sid: conf_sid,
                                 account_sid: account_sid, status: 'queued',
                                 api_version: '2010-04-01', uri: '/x' }.to_json,
                         headers: { 'Content-Type' => 'application/json' })
@@ -92,8 +92,8 @@ RSpec.describe 'VoiceML v0.9.5 — spec 0.9.4 request fields' do
   # ===========================================================================
   describe '#conferences.update_recording' do
     it 'sends Status and PauseBehavior like the call-scoped recording update' do
-      conf_sid = 'CF' + ('e' * 32)
-      rec_sid  = 'RE' + ('e' * 32)
+      conf_sid = "CF#{'e' * 32}"
+      rec_sid  = "RE#{'e' * 32}"
       stub = stub_request(:post, "#{base_url}#{api_path('Conferences', conf_sid, 'Recordings', rec_sid)}")
              .with(body: hash_including('Status' => 'paused', 'PauseBehavior' => 'skip'))
              .to_return(status: 200,
@@ -116,7 +116,7 @@ RSpec.describe 'VoiceML v0.9.5 — spec 0.9.4 request fields' do
   # ===========================================================================
   describe '#applications.create' do
     it 'sends the Sms* fields and PublicApplicationConnectEnabled as form keys' do
-      app_sid = 'AP' + ('a' * 32)
+      app_sid = "AP#{'a' * 32}"
       stub = stub_request(:post, "#{base_url}#{api_path('Applications')}")
              .with(body: hash_including(
                'FriendlyName' => 'alerts',
@@ -152,7 +152,7 @@ RSpec.describe 'VoiceML v0.9.5 — spec 0.9.4 request fields' do
 
   describe '#applications.update' do
     it 'sends the same Sms* set on the sid-scoped POST' do
-      app_sid = 'AP' + ('b' * 32)
+      app_sid = "AP#{'b' * 32}"
       stub = stub_request(:post, "#{base_url}#{api_path('Applications', app_sid)}")
              .with(body: hash_including(
                'SmsUrl' => 'https://example.com/sms-v2',
@@ -189,7 +189,7 @@ RSpec.describe 'VoiceML v0.9.5 — spec 0.9.4 request fields' do
   # ===========================================================================
   describe '#messages.create' do
     it 'serialises send_at (Time) as ISO 8601 UTC and schedule_type as "fixed"' do
-      msg_sid = 'SM' + ('a' * 32)
+      msg_sid = "SM#{'a' * 32}"
       stub = stub_request(:post, "#{base_url}#{api_path('Messages')}")
              .with(body: hash_including(
                'To' => '+14155550100', 'Body' => 'hello',
@@ -219,9 +219,9 @@ RSpec.describe 'VoiceML v0.9.5 — spec 0.9.4 request fields' do
   # Calls transcriptions start — StatusCallbackUrl rename + engine fields
   # ===========================================================================
   describe '#calls.start_transcription' do
-    let(:call_sid) { 'CA' + ('c' * 32) }
+    let(:call_sid) { "CA#{'c' * 32}" }
     let(:transcription_body) do
-      { sid: 'GT' + ('c' * 32), account_sid: account_sid, call_sid: call_sid,
+      { sid: "GT#{'c' * 32}", account_sid: account_sid, call_sid: call_sid,
         status: 'in-progress', api_version: '2010-04-01', uri: '/x' }.to_json
     end
 

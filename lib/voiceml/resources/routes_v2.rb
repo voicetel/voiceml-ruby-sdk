@@ -9,6 +9,7 @@ module VoiceML
   # Sits outside the /2010-04-01/Accounts/... namespace.
   class RoutesV2Resource
     attr_reader :sip_domains, :phone_numbers
+
     def initialize(transport)
       @sip_domains   = RoutesV2SipDomainsResource.new(transport)
       @phone_numbers = RoutesV2PhoneNumbersResource.new(transport)
@@ -20,6 +21,7 @@ module VoiceML
   class RoutesV2SipDomainsResource
     include V1Pages
     include FieldMapping
+
     def initialize(transport)
       @transport = transport
     end
@@ -32,7 +34,8 @@ module VoiceML
       form = {}
       form['VoiceRegion'] = voice_region unless voice_region.nil?
       form['FriendlyName'] = friendly_name unless friendly_name.nil?
-      RoutesV2SipDomain.from_hash(@transport.request(:post, "/v2/SipDomains/#{encode_path_segment(domain_name)}", form: form))
+      RoutesV2SipDomain.from_hash(@transport.request(:post, "/v2/SipDomains/#{encode_path_segment(domain_name)}",
+                                                     form: form))
     end
   end
 
@@ -41,6 +44,7 @@ module VoiceML
   class RoutesV2PhoneNumbersResource
     include V1Pages
     include FieldMapping
+
     def initialize(transport)
       @transport = transport
     end
@@ -53,7 +57,8 @@ module VoiceML
       form = {}
       form['VoiceRegion'] = voice_region unless voice_region.nil?
       form['FriendlyName'] = friendly_name unless friendly_name.nil?
-      RoutesV2PhoneNumber.from_hash(@transport.request(:post, "/v2/PhoneNumbers/#{encode_path_segment(phone_number)}", form: form))
+      RoutesV2PhoneNumber.from_hash(@transport.request(:post, "/v2/PhoneNumbers/#{encode_path_segment(phone_number)}",
+                                                       form: form))
     end
   end
 end

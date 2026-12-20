@@ -132,18 +132,18 @@ RSpec.describe VoiceML::Client do
         :post,
         "#{base_url}#{accounts_path('Conferences', conference_sid, 'Participants', participant_call_sid)}"
       ).with(body: 'Muted=true&Hold=false')
-       .to_return(status: 200, body: {
-         call_sid: participant_call_sid,
-         conference_sid: conference_sid,
-         account_sid: ACCOUNT_SID,
-         muted: true, hold: false,
-         start_conference_on_enter: true,
-         end_conference_on_exit: false,
-         status: 'connected',
-         api_version: '2010-04-01',
-         uri: 'placeholder'
-       }.to_json,
-                  headers: { 'Content-Type' => 'application/json' })
+             .to_return(status: 200, body: {
+               call_sid: participant_call_sid,
+               conference_sid: conference_sid,
+               account_sid: ACCOUNT_SID,
+               muted: true, hold: false,
+               start_conference_on_enter: true,
+               end_conference_on_exit: false,
+               status: 'connected',
+               api_version: '2010-04-01',
+               uri: 'placeholder'
+             }.to_json,
+                        headers: { 'Content-Type' => 'application/json' })
 
       result = client.conferences.update_participant(
         conference_sid, participant_call_sid,
@@ -205,7 +205,6 @@ RSpec.describe VoiceML::Client do
                  headers: { 'Content-Type' => 'application/json' } }
              )
 
-      call = nil
       # Stub out Kernel#sleep to keep the test fast.
       allow_any_instance_of(VoiceML::Transport).to receive(:sleep)
       call = client.calls.get(call_sid)
