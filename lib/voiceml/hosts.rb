@@ -55,7 +55,8 @@ module VoiceML
     def resolve_product_base_urls(base_url, messaging_base_url: nil, conversations_base_url: nil)
       default       = Transport.strip_trailing_slashes(base_url)
       messaging     = Transport.strip_trailing_slashes(messaging_base_url || derive_product_host(default, 'messaging'))
-      conversations = Transport.strip_trailing_slashes(conversations_base_url || derive_product_host(default, 'conversations'))
+      conversations = Transport.strip_trailing_slashes(conversations_base_url || derive_product_host(default,
+                                                                                                     'conversations'))
       [default, messaging, conversations]
     end
   end

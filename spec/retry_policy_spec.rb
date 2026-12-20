@@ -114,9 +114,7 @@ RSpec.describe 'retry policy' do
       stub = stub_request(:get, "#{base_url}#{accounts_path('Calls', call_sid)}")
              .to_raise(Errno::ECONNREFUSED.new('Connection refused'))
 
-      expect do
-        client(max_retries: 1).calls.get(call_sid)
-      end.to raise_error(VoiceML::ConnectionError) do |error|
+      expect { client(max_retries: 1).calls.get(call_sid) }.to raise_error(VoiceML::ConnectionError) do |error|
         expect(error.status_code).to eq(0)
         expect(error.cause).to be_a(Errno::ECONNREFUSED)
       end
@@ -161,9 +159,7 @@ RSpec.describe 'retry policy' do
                         body: { code: 20_429, message: 'slow' }.to_json,
                         headers: { 'Content-Type' => 'application/json', 'Retry-After' => '3600' })
 
-      expect do
-        client.calls.get(call_sid)
-      end.to raise_error(VoiceML::RateLimitError) do |error|
+      expect { client.calls.get(call_sid) }.to raise_error(VoiceML::RateLimitError) do |error|
         expect(error.retry_after).to eq(3600)
       end
 

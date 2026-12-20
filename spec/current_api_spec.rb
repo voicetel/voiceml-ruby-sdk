@@ -5,10 +5,10 @@ require 'spec_helper'
 RSpec.describe 'current OpenAPI operations and fields' do
   let(:client) { VoiceML::Client.new(account_sid: ACCOUNT_SID, api_key: API_KEY) }
   let(:json_headers) { { 'Content-Type' => 'application/json' } }
-  let(:call_sid) { 'CA' + ('a' * 32) }
+  let(:call_sid) { "CA#{'a' * 32}" }
 
   describe 'Keys CRUD' do
-    let(:key_sid) { 'SK' + ('a' * 32) }
+    let(:key_sid) { "SK#{'a' * 32}" }
     let(:key_path) { accounts_path('Keys') }
     let(:key_item_path) { accounts_path('Keys', key_sid) }
     let(:key_body) do
@@ -20,7 +20,7 @@ RSpec.describe 'current OpenAPI operations and fields' do
       list_request = stub_request(:get, "#{base_url}#{key_path}")
                      .with(query: { 'Page' => '2', 'PageSize' => '1', 'PageToken' => 'PTkey-1' })
                      .to_return(status: 200, body: { keys: [key_body], page: 2, page_size: 1,
-                                                    uri: key_path }.to_json, headers: json_headers)
+                                                     uri: key_path }.to_json, headers: json_headers)
       create_request = stub_request(:post, "#{base_url}#{key_path}")
                        .with(body: { 'FriendlyName' => 'signing' })
                        .to_return(status: 201, body: key_body.merge(secret: 'one-time-secret').to_json,
@@ -59,10 +59,10 @@ RSpec.describe 'current OpenAPI operations and fields' do
     it 'sends CallerDisplayName and ClientNotificationUrl and decodes StirVerstat' do
       request = stub_request(:post, "#{base_url}#{accounts_path('Calls')}")
                 .with(body: {
-                  'To' => '+16313530000', 'From' => '+18029886911',
-                  'CallerDisplayName' => 'Example Caller',
-                  'ClientNotificationUrl' => 'https://example.com/client-notification'
-                })
+                        'To' => '+16313530000', 'From' => '+18029886911',
+                        'CallerDisplayName' => 'Example Caller',
+                        'ClientNotificationUrl' => 'https://example.com/client-notification'
+                      })
                 .to_return(status: 201,
                            body: { sid: call_sid, account_sid: ACCOUNT_SID, status: 'queued',
                                    stir_verstat: 'TN-Validation-Passed-A' }.to_json,
@@ -83,19 +83,19 @@ RSpec.describe 'current OpenAPI operations and fields' do
       request = stub_request(:post, "#{base_url}#{accounts_path('Calls', call_sid, 'UserDefinedMessages')}")
                 .with(body: { 'Content' => '{"message":"hello"}', 'IdempotencyKey' => 'udm-1' })
                 .to_return(status: 201,
-                           body: { sid: 'KX' + ('a' * 32), account_sid: ACCOUNT_SID,
+                           body: { sid: "KX#{'a' * 32}", account_sid: ACCOUNT_SID,
                                    call_sid: call_sid }.to_json,
                            headers: json_headers)
 
       message = client.calls.send_user_defined_message(call_sid, content: '{"message":"hello"}',
-                                                       idempotency_key: 'udm-1')
+                                                                 idempotency_key: 'udm-1')
       expect(message).to be_a(VoiceML::UserDefinedMessage)
       expect(message.call_sid).to eq(call_sid)
       expect(request).to have_been_requested.once
     end
 
     it 'creates and deletes UserDefinedMessageSubscriptions' do
-      subscription_sid = 'ZY' + ('a' * 32)
+      subscription_sid = "ZY#{'a' * 32}"
       collection_path = accounts_path('Calls', call_sid, 'UserDefinedMessageSubscriptions')
       item_path = accounts_path('Calls', call_sid, 'UserDefinedMessageSubscriptions', subscription_sid)
       create_request = stub_request(:post, "#{base_url}#{collection_path}")
@@ -104,7 +104,7 @@ RSpec.describe 'current OpenAPI operations and fields' do
                        .to_return(status: 201,
                                   body: { sid: subscription_sid, account_sid: ACCOUNT_SID,
                                           call_sid: call_sid, date_created: 'Wed, 18 Dec 2019 20:02:01 +0000',
-                                          uri: "#{item_path}" }.to_json,
+                                          uri: item_path.to_s }.to_json,
                                   headers: json_headers)
       delete_request = stub_request(:delete, "#{base_url}#{item_path}")
                        .to_return(status: 204, body: '')
@@ -115,7 +115,7 @@ RSpec.describe 'current OpenAPI operations and fields' do
       deleted = client.calls.delete_user_defined_message_subscription(call_sid, subscription_sid)
 
       expect(subscription).to be_a(VoiceML::UserDefinedMessageSubscription)
-      expect(subscription.uri).to eq("#{item_path}")
+      expect(subscription.uri).to eq(item_path.to_s)
       expect(deleted).to be_nil
       expect(create_request).to have_been_requested.once
       expect(delete_request).to have_been_requested.once
@@ -125,32 +125,32 @@ RSpec.describe 'current OpenAPI operations and fields' do
       expect { client.calls.start_payment(call_sid) }
         .to raise_error(ArgumentError, /missing keywords: :idempotency_key, :status_callback/)
       expect do
-        client.calls.update_payment(call_sid, 'PK' + ('a' * 32), status: 'complete')
+        client.calls.update_payment(call_sid, "PK#{'a' * 32}", status: 'complete')
       end.to raise_error(ArgumentError, /missing keywords: :idempotency_key, :status_callback/)
     end
   end
 
   describe 'current Participant fields' do
-    let(:conference_sid) { 'CF' + ('a' * 32) }
+    let(:conference_sid) { "CF#{'a' * 32}" }
     let(:participant_body) do
       { call_sid: call_sid, conference_sid: conference_sid, account_sid: ACCOUNT_SID,
-        coaching: true, call_sid_to_coach: 'CA' + ('b' * 32) }
+        coaching: true, call_sid_to_coach: "CA#{'b' * 32}" }
     end
 
     it 'sends coaching, client notification and time-limit fields on create' do
       request = stub_request(:post, "#{base_url}#{accounts_path('Conferences', conference_sid, 'Participants')}")
                 .with(body: {
-                  'From' => '+16313530000', 'To' => '+18029886911',
-                  'CallSidToCoach' => 'CA' + ('b' * 32), 'Coaching' => 'true',
-                  'ClientNotificationUrl' => 'https://example.com/participant-notification',
-                  'TimeLimit' => '60'
-                })
+                        'From' => '+16313530000', 'To' => '+18029886911',
+                        'CallSidToCoach' => "CA#{'b' * 32}", 'Coaching' => 'true',
+                        'ClientNotificationUrl' => 'https://example.com/participant-notification',
+                        'TimeLimit' => '60'
+                      })
                 .to_return(status: 201, body: participant_body.to_json, headers: json_headers)
 
       participant = client.conferences.create_participant(
         conference_sid, from: '+16313530000', to: '+18029886911',
-        call_sid_to_coach: 'CA' + ('b' * 32), coaching: true,
-        client_notification_url: 'https://example.com/participant-notification', time_limit: 60
+                        call_sid_to_coach: "CA#{'b' * 32}", coaching: true,
+                        client_notification_url: 'https://example.com/participant-notification', time_limit: 60
       )
 
       expect(participant.coaching).to be(true)
@@ -160,17 +160,17 @@ RSpec.describe 'current OpenAPI operations and fields' do
     it 'sends coaching fields on update' do
       request = stub_request(:post,
                              "#{base_url}#{accounts_path('Conferences', conference_sid, 'Participants', call_sid)}")
-                .with(body: { 'CallSidToCoach' => 'CA' + ('b' * 32), 'Coaching' => 'true' })
+                .with(body: { 'CallSidToCoach' => "CA#{'b' * 32}", 'Coaching' => 'true' })
                 .to_return(status: 200, body: participant_body.to_json, headers: json_headers)
 
       client.conferences.update_participant(conference_sid, call_sid,
-                                            call_sid_to_coach: 'CA' + ('b' * 32), coaching: true)
+                                            call_sid_to_coach: "CA#{'b' * 32}", coaching: true)
       expect(request).to have_been_requested.once
     end
   end
 
   describe 'SIP Domain transfer and recording fields' do
-    let(:domain_sid) { 'SD' + ('a' * 32) }
+    let(:domain_sid) { "SD#{'a' * 32}" }
     let(:domain_body) do
       { sid: domain_sid, account_sid: ACCOUNT_SID, domain_name: 'example.vml.voice.tel',
         transfer_caller_id: 'from-transferor', transfer_mode: 'sip-only' }
@@ -191,7 +191,7 @@ RSpec.describe 'current OpenAPI operations and fields' do
       created = client.sip.domains.create(domain_name: 'example.vml.voice.tel',
                                           transfer_caller_id: 'from-transferor', transfer_mode: 'sip-only')
       updated = client.sip.domains.update(domain_sid, transfer_caller_id: 'from-transferee',
-                                          transfer_mode: 'enable-all')
+                                                      transfer_mode: 'enable-all')
 
       expect(created.transfer_caller_id).to eq('from-transferor')
       expect(created.transfer_mode).to eq('sip-only')
@@ -213,7 +213,7 @@ RSpec.describe 'current OpenAPI operations and fields' do
 
       fetched = client.sip.domains.fetch_recording(domain_sid)
       updated = client.sip.domains.update_recording(domain_sid, mode: 'record-from-answer-dual',
-                                                    trim: 'trim-silence')
+                                                                trim: 'trim-silence')
 
       expect(fetched).to be_a(VoiceML::SipDomainRecording)
       expect(fetched.mode).to eq('do-not-record')
@@ -303,8 +303,8 @@ RSpec.describe 'current OpenAPI operations and fields' do
       JSON.parse(File.read(File.join(__dir__, 'fixtures/voiceml-openapi.json')))
     end
 
-    it 'declares a nullable open category and open list filters in 0.9.7' do
-      expect(openapi.dig('info', 'version')).to eq('0.9.7')
+    it 'declares a nullable open category and open list filters in 0.9.8' do
+      expect(openapi.dig('info', 'version')).to eq('0.9.8')
       category = openapi.dig('components', 'schemas', 'UsageRecord', 'properties', 'category')
       expect(category['type']).to eq(%w[string null])
       expect(category).not_to have_key('enum')

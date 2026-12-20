@@ -8,6 +8,7 @@ module VoiceML
   # space upstream); `phone_number` carries the verified E.164 number.
   class OutgoingCallerId
     include RawAttributes
+
     ATTRIBUTES = %w[
       sid account_sid friendly_name phone_number
       date_created date_updated uri
@@ -55,6 +56,7 @@ module VoiceML
   # `validation_code` is what the user is prompted to enter on the live call.
   class ValidationRequest
     include RawAttributes
+
     ATTRIBUTES = %w[account_sid call_sid friendly_name phone_number validation_code].freeze
 
     attr_reader(*ATTRIBUTES.map(&:to_sym))

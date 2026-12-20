@@ -1,0 +1,52 @@
+AllCops:
+  TargetRubyVersion: 3.3
+  NewCops: enable
+  SuggestExtensions: false
+
+# Field maps align their `=>` in a column (table) or keep one space (key).
+Layout/HashAlignment:
+  EnforcedHashRocketStyle:
+    - key
+    - table
+  EnforcedColonStyle:
+    - key
+    - table
+
+# House size limits. Field maps and option hashes are data, not logic, so a
+# literal counts as one line. The transport owns connection reuse, retries,
+# redirects and error mapping in one class by design; resources map one class
+# per API group.
+Metrics/AbcSize:
+  Max: 32
+Metrics/CyclomaticComplexity:
+  Max: 12
+Metrics/PerceivedComplexity:
+  Max: 12
+Metrics/MethodLength:
+  Max: 25
+  CountAsOne: [array, hash, heredoc, method_call]
+Metrics/ClassLength:
+  Max: 320
+  CountAsOne: [array, hash, heredoc, method_call]
+Metrics/ModuleLength:
+  Max: 120
+  CountAsOne: [array, hash, heredoc, method_call]
+
+# RSpec example groups are long by nature; the DSL blocks are the unit.
+Metrics/BlockLength:
+  Max: 30
+  AllowedMethods:
+    - describe
+    - context
+    - it
+    - shared_examples
+
+# Keyword arguments mirror the API's optional request fields one to one.
+Metrics/ParameterLists:
+  Max: 6
+  CountKeywordArgs: false
+
+# The Twilio-compatible public name; renaming it would break callers.
+Naming/PredicateMethod:
+  AllowedMethods:
+    - validate_request

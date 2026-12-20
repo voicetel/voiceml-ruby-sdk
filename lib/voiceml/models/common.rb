@@ -41,7 +41,8 @@ module VoiceML
   module RawAttributes
     # The raw response hash this model was decoded from.
     def to_h
-      @raw_attributes ||= {}
+      @raw_attributes = {} if @raw_attributes.nil?
+      @raw_attributes
     end
 
     # Read one field from the raw response hash, by either its wire (string)
@@ -50,6 +51,18 @@ module VoiceML
       raw = to_h
       string_key = key.to_s
       raw.key?(string_key) ? raw[string_key] : raw[key.to_sym]
+    end
+
+    private
+
+    # Read one field from a decoded hash by its wire (string) or symbol key.
+    def raw_value(attrs, field)
+      attrs.key?(field) ? attrs[field] : attrs[field.to_sym]
+    end
+
+    # Decode an array field into `model` instances; absent decodes to `[]`.
+    def raw_list(attrs, field, model)
+      (raw_value(attrs, field) || []).map { |item| model.from_hash(item) }
     end
   end
 

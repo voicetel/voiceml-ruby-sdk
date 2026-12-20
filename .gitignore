@@ -5,7 +5,6 @@ pkg/
 # Bundler
 .bundle/
 vendor/bundle/
-Gemfile.lock
 
 # Test
 .rspec_status

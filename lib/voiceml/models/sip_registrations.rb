@@ -7,6 +7,7 @@ module VoiceML
   # `GET /SIP/Registrations`.
   class SipRegistration
     include RawAttributes
+
     ATTRIBUTES = %w[
       aor username domain domain_sid status caller_id user_agent
       last_registered contacts active_call

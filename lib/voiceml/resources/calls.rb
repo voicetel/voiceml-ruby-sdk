@@ -19,80 +19,80 @@ module VoiceML
   class CallsResource < BaseResource
     # Create-call form-field map (snake_case kwarg -> Twilio wire name).
     CREATE_FIELDS = {
-      'To'                                    => :to,
-      'From'                                  => :from,
-      'Url'                                   => :url,
-      'Method'                                => :method,
-      'Twiml'                                 => :twiml,
-      'ApplicationSid'                        => :application_sid,
-      'FallbackUrl'                           => :fallback_url,
-      'FallbackMethod'                        => :fallback_method,
-      'StatusCallback'                        => :status_callback,
-      'StatusCallbackMethod'                  => :status_callback_method,
-      'StatusCallbackEvent'                   => :status_callback_event,
-      'MachineDetection'                      => :machine_detection,
-      'MachineDetectionTimeout'               => :machine_detection_timeout,
-      'MachineDetectionSpeechThreshold'       => :machine_detection_speech_threshold,
-      'MachineDetectionSpeechEndThreshold'    => :machine_detection_speech_end_threshold,
-      'MachineDetectionSilenceTimeout'        => :machine_detection_silence_timeout,
-      'AsyncAmdStatusCallback'                => :async_amd_status_callback,
-      'AsyncAmdStatusCallbackMethod'          => :async_amd_status_callback_method,
-      'Record'                                => :record,
-      'RecordingStatusCallback'               => :recording_status_callback,
-      'RecordingStatusCallbackMethod'         => :recording_status_callback_method,
-      'RecordingStatusCallbackEvent'          => :recording_status_callback_event,
-      'RecordingChannels'                     => :recording_channels,
-      'RecordingTrack'                        => :recording_track,
-      'Trim'                                  => :trim,
-      'Timeout'                               => :timeout,
-      'TimeLimit'                             => :time_limit,
-      'SendDigits'                            => :send_digits,
-      'CallerDisplayName'                     => :caller_display_name,
-      'CallerId'                              => :caller_id,
-      'ClientNotificationUrl'                 => :client_notification_url,
-      'CallReason'                            => :call_reason,
-      'SipAuthUsername'                       => :sip_auth_username,
-      'SipAuthPassword'                       => :sip_auth_password,
-      'Byoc'                                  => :byoc,
-      'AsyncAmd'                              => :async_amd,
-      'CallToken'                             => :call_token
+      'To' => :to,
+      'From' => :from,
+      'Url' => :url,
+      'Method' => :method,
+      'Twiml' => :twiml,
+      'ApplicationSid' => :application_sid,
+      'FallbackUrl' => :fallback_url,
+      'FallbackMethod' => :fallback_method,
+      'StatusCallback' => :status_callback,
+      'StatusCallbackMethod' => :status_callback_method,
+      'StatusCallbackEvent' => :status_callback_event,
+      'MachineDetection' => :machine_detection,
+      'MachineDetectionTimeout' => :machine_detection_timeout,
+      'MachineDetectionSpeechThreshold' => :machine_detection_speech_threshold,
+      'MachineDetectionSpeechEndThreshold' => :machine_detection_speech_end_threshold,
+      'MachineDetectionSilenceTimeout' => :machine_detection_silence_timeout,
+      'AsyncAmdStatusCallback' => :async_amd_status_callback,
+      'AsyncAmdStatusCallbackMethod' => :async_amd_status_callback_method,
+      'Record' => :record,
+      'RecordingStatusCallback' => :recording_status_callback,
+      'RecordingStatusCallbackMethod' => :recording_status_callback_method,
+      'RecordingStatusCallbackEvent' => :recording_status_callback_event,
+      'RecordingChannels' => :recording_channels,
+      'RecordingTrack' => :recording_track,
+      'Trim' => :trim,
+      'Timeout' => :timeout,
+      'TimeLimit' => :time_limit,
+      'SendDigits' => :send_digits,
+      'CallerDisplayName' => :caller_display_name,
+      'CallerId' => :caller_id,
+      'ClientNotificationUrl' => :client_notification_url,
+      'CallReason' => :call_reason,
+      'SipAuthUsername' => :sip_auth_username,
+      'SipAuthPassword' => :sip_auth_password,
+      'Byoc' => :byoc,
+      'AsyncAmd' => :async_amd,
+      'CallToken' => :call_token
     }.freeze
 
     UPDATE_FIELDS = {
-      'Status'                => :status,
-      'Twiml'                 => :twiml,
-      'Url'                   => :url,
-      'Method'                => :method,
-      'FallbackUrl'           => :fallback_url,
-      'FallbackMethod'        => :fallback_method,
-      'StatusCallback'        => :status_callback,
-      'StatusCallbackMethod'  => :status_callback_method,
-      'StatusCallbackEvent'   => :status_callback_event
+      'Status' => :status,
+      'Twiml' => :twiml,
+      'Url' => :url,
+      'Method' => :method,
+      'FallbackUrl' => :fallback_url,
+      'FallbackMethod' => :fallback_method,
+      'StatusCallback' => :status_callback,
+      'StatusCallbackMethod' => :status_callback_method,
+      'StatusCallbackEvent' => :status_callback_event
     }.freeze
 
     LIST_FIELDS = {
-      'To'             => :to,
-      'From'           => :from,
-      'Status'         => :status,
-      'ParentCallSid'  => :parent_call_sid,
-      'StartTime'      => :start_time,
-      'StartTime<'     => :start_time_lt,
-      'StartTime>'     => :start_time_gt,
-      'EndTime'        => :end_time,
-      'EndTime<'       => :end_time_lt,
-      'EndTime>'       => :end_time_gt,
-      'Page'           => :page,
-      'PageSize'       => :page_size,
-      'PageToken'      => :page_token
+      'To' => :to,
+      'From' => :from,
+      'Status' => :status,
+      'ParentCallSid' => :parent_call_sid,
+      'StartTime' => :start_time,
+      'StartTime<' => :start_time_lt,
+      'StartTime>' => :start_time_gt,
+      'EndTime' => :end_time,
+      'EndTime<' => :end_time_lt,
+      'EndTime>' => :end_time_gt,
+      'Page' => :page,
+      'PageSize' => :page_size,
+      'PageToken' => :page_token
     }.freeze
 
     LIST_RECORDINGS_FIELDS = {
-      'DateCreated'   => :date_created,
-      'DateCreated<'  => :date_created_lt,
-      'DateCreated>'  => :date_created_gt,
-      'Page'          => :page,
-      'PageSize'      => :page_size,
-      'PageToken'     => :page_token
+      'DateCreated' => :date_created,
+      'DateCreated<' => :date_created_lt,
+      'DateCreated>' => :date_created_gt,
+      'Page' => :page,
+      'PageSize' => :page_size,
+      'PageToken' => :page_token
     }.freeze
 
     LIST_STUB_PAGE_FIELDS = {
@@ -102,23 +102,23 @@ module VoiceML
     }.freeze
 
     LIST_NOTIFICATIONS_FIELDS = {
-      'Page'          => :page,
-      'PageSize'      => :page_size,
-      'PageToken'     => :page_token,
-      'Log'           => :log,
-      'MessageDate'   => :message_date,
-      'MessageDate<'  => :message_date_lt,
-      'MessageDate>'  => :message_date_gt
+      'Page' => :page,
+      'PageSize' => :page_size,
+      'PageToken' => :page_token,
+      'Log' => :log,
+      'MessageDate' => :message_date,
+      'MessageDate<' => :message_date_lt,
+      'MessageDate>' => :message_date_gt
     }.freeze
 
     START_RECORDING_FIELDS = {
-      'RecordingMaxDuration'           => :recording_max_duration,
-      'RecordingChannels'              => :recording_channels,
-      'RecordingTrack'                 => :recording_track,
-      'PlayBeep'                       => :play_beep,
-      'RecordingStatusCallback'        => :recording_status_callback,
-      'RecordingStatusCallbackMethod'  => :recording_status_callback_method,
-      'RecordingStatusCallbackEvent'   => :recording_status_callback_event
+      'RecordingMaxDuration' => :recording_max_duration,
+      'RecordingChannels' => :recording_channels,
+      'RecordingTrack' => :recording_track,
+      'PlayBeep' => :play_beep,
+      'RecordingStatusCallback' => :recording_status_callback,
+      'RecordingStatusCallbackMethod' => :recording_status_callback_method,
+      'RecordingStatusCallbackEvent' => :recording_status_callback_event
     }.freeze
 
     UPDATE_RECORDING_FIELDS = {
@@ -143,40 +143,40 @@ module VoiceML
     }.freeze
 
     START_TRANSCRIPTION_FIELDS = {
-      'Name'                        => :name,
-      'Track'                       => :track,
-      'LanguageCode'                => :language_code,
-      'TranscriptionEngine'         => :transcription_engine,
-      'ProfanityFilter'             => :profanity_filter,
-      'PartialResults'              => :partial_results,
-      'Hints'                       => :hints,
-      'SpeechModel'                 => :speech_model,
-      'EnableAutomaticPunctuation'  => :enable_automatic_punctuation,
-      'IntelligenceService'         => :intelligence_service,
-      'StatusCallbackUrl'           => :status_callback_url,
-      'StatusCallbackMethod'        => :status_callback_method,
-      'StatusCallbackEvents'        => :status_callback_events
+      'Name' => :name,
+      'Track' => :track,
+      'LanguageCode' => :language_code,
+      'TranscriptionEngine' => :transcription_engine,
+      'ProfanityFilter' => :profanity_filter,
+      'PartialResults' => :partial_results,
+      'Hints' => :hints,
+      'SpeechModel' => :speech_model,
+      'EnableAutomaticPunctuation' => :enable_automatic_punctuation,
+      'IntelligenceService' => :intelligence_service,
+      'StatusCallbackUrl' => :status_callback_url,
+      'StatusCallbackMethod' => :status_callback_method,
+      'StatusCallbackEvents' => :status_callback_events
     }.freeze
 
     START_PAYMENT_FIELDS = {
-      'IdempotencyKey'         => :idempotency_key,
-      'StatusCallback'         => :status_callback,
-      'BankAccountType'        => :bank_account_type,
-      'ChargeAmount'           => :charge_amount,
-      'Currency'               => :currency,
-      'Description'            => :description,
-      'Input'                  => :input,
-      'MinPostalCodeLength'    => :min_postal_code_length,
-      'Parameter'              => :parameter,
-      'PaymentConnector'       => :payment_connector,
-      'PaymentMethod'          => :payment_method,
-      'PostalCode'             => :postal_code,
-      'SecurityCode'           => :security_code,
-      'Timeout'                => :timeout,
-      'TokenType'              => :token_type,
-      'ValidCardTypes'         => :valid_card_types,
-      'RequireMatchingInputs'  => :require_matching_inputs,
-      'Confirmation'           => :confirmation
+      'IdempotencyKey' => :idempotency_key,
+      'StatusCallback' => :status_callback,
+      'BankAccountType' => :bank_account_type,
+      'ChargeAmount' => :charge_amount,
+      'Currency' => :currency,
+      'Description' => :description,
+      'Input' => :input,
+      'MinPostalCodeLength' => :min_postal_code_length,
+      'Parameter' => :parameter,
+      'PaymentConnector' => :payment_connector,
+      'PaymentMethod' => :payment_method,
+      'PostalCode' => :postal_code,
+      'SecurityCode' => :security_code,
+      'Timeout' => :timeout,
+      'TokenType' => :token_type,
+      'ValidCardTypes' => :valid_card_types,
+      'RequireMatchingInputs' => :require_matching_inputs,
+      'Confirmation' => :confirmation
     }.freeze
 
     UPDATE_PAYMENT_FIELDS = {
@@ -210,10 +210,10 @@ module VoiceML
     #
     # @yield [VoiceML::Call]
     # @return [Enumerator<VoiceML::Call>] when no block given
-    def each(**kwargs, &block)
-      return enum_for(:each, **kwargs) unless block
+    def each(**, &block)
+      return enum_for(:each, **) unless block
 
-      page = list(**kwargs)
+      page = list(**)
       loop do
         page.calls.each(&block)
         nxt = next_page(page)

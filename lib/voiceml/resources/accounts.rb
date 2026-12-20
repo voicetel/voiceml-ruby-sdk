@@ -10,26 +10,27 @@ module VoiceML
   # credential's own account).
   class AccountsResource < BaseResource
     UPDATE_FIELDS = {
-      'FriendlyName'        => :friendly_name,
-      'VoiceUrl'            => :voice_url,
-      'VoiceMethod'         => :voice_method,
-      'VoiceFallbackUrl'    => :voice_fallback_url,
+      'FriendlyName' => :friendly_name,
+      'VoiceUrl' => :voice_url,
+      'VoiceMethod' => :voice_method,
+      'VoiceFallbackUrl' => :voice_fallback_url,
       'VoiceFallbackMethod' => :voice_fallback_method,
-      'SttFsVendor'         => :stt_fs_vendor,
-      'SttHttpUrl'          => :stt_http_url,
-      'SttHttpToken'        => :stt_http_token,
-      'TtsHttpUrl'          => :tts_http_url,
-      'TtsHttpToken'        => :tts_http_token,
-      'TtsEngineName'       => :tts_engine_name,
-      'TtsDefaultVoice'     => :tts_default_voice,
-      'TtsDefaultLanguage'  => :tts_default_language,
-      'AwsBucket'           => :aws_bucket,
-      'AwsRegion'           => :aws_region,
-      'AwsPrefix'           => :aws_prefix,
-      'AwsAccessKeyId'      => :aws_access_key_id,
-      'AwsSecretAccessKey'  => :aws_secret_access_key,
-      'AwsKmsKeyId'         => :aws_kms_key_id,
-      'AllowCidr'           => :allow_cidr
+      'SttFsVendor' => :stt_fs_vendor,
+      'SttHttpUrl' => :stt_http_url,
+      'SttHttpToken' => :stt_http_token,
+      'TtsHttpUrl' => :tts_http_url,
+      'TtsHttpToken' => :tts_http_token,
+      'TtsEngineName' => :tts_engine_name,
+      'TtsDefaultVoice' => :tts_default_voice,
+      'TtsDefaultLanguage' => :tts_default_language,
+      'AwsBucket' => :aws_bucket,
+      'AwsRegion' => :aws_region,
+      'AwsPrefix' => :aws_prefix,
+      'AwsAccessKeyId' => :aws_access_key_id,
+      'AwsSecretAccessKey' => :aws_secret_access_key,
+      'AwsKmsKeyId' => :aws_kms_key_id,
+      'AllowCidr' => :allow_cidr,
+      'RetentionBackupEnabled' => :retention_backup_enabled
     }.freeze
 
     # Fetch the account record. Omit `sid` to read the authenticated account.
@@ -41,7 +42,10 @@ module VoiceML
       )
     end
 
-    # Update the account record. A concurrent modification surfaces as
+    # Update the account record. `retention_backup_enabled:` (VoiceML
+    # extension) uploads each call, message, recording and payment record to
+    # the account's S3 bucket before retention deletes it; it takes effect only
+    # once the `aws_*` fields are complete. A concurrent modification surfaces as
     # `VoiceML::ConflictError` (HTTP 409 / code 20409 — optimistic locking).
     #
     # @return [VoiceML::Account]

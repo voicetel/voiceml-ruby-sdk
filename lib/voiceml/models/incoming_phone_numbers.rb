@@ -13,6 +13,7 @@ module VoiceML
   # surfaced verbatim so strict-binding consumers can read e.g. `.capabilities['voice']`.
   class IncomingPhoneNumber
     include RawAttributes
+
     ATTRIBUTES = %w[
       sid account_sid phone_number friendly_name api_version uri
       voice_url voice_method voice_fallback_url voice_fallback_method
@@ -22,7 +23,7 @@ module VoiceML
       status_callback status_callback_method
       trunk_sid address_sid address_requirements identity_sid bundle_sid
       emergency_status emergency_address_sid emergency_address_status
-      status date_created date_updated
+      status date_created date_updated subresource_uris
     ].freeze
 
     attr_reader(*ATTRIBUTES.map(&:to_sym))

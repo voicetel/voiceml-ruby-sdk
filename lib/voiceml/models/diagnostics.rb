@@ -8,6 +8,7 @@ module VoiceML
   class NotificationsList
     include RawAttributes
     include Pageable
+
     attr_reader :notifications
 
     def initialize(hash = {})
@@ -26,6 +27,7 @@ module VoiceML
   class EventsList
     include RawAttributes
     include Pageable
+
     attr_reader :events
 
     def initialize(hash = {})
@@ -42,6 +44,7 @@ module VoiceML
   # Request/response pair from a call's event log.
   class CallEvent
     include RawAttributes
+
     ATTRIBUTES = %w[request response].freeze
     attr_reader(*ATTRIBUTES.map(&:to_sym))
 
@@ -61,6 +64,7 @@ module VoiceML
   # soft-check warnings surface in `warnings` only.
   class HealthStatus
     include RawAttributes
+
     attr_reader :ok, :warnings, :failures
 
     def initialize(hash = {})

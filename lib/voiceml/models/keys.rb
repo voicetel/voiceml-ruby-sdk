@@ -6,6 +6,7 @@ module VoiceML
   # An API signing key. The secret is available only on NewKey, at creation.
   class Key
     include RawAttributes
+
     ATTRIBUTES = %w[sid friendly_name date_created date_updated].freeze
 
     attr_reader(*ATTRIBUTES.map(&:to_sym))

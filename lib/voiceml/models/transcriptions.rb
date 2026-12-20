@@ -6,6 +6,7 @@ module VoiceML
   # Real-time per-call transcription (REST equivalent of `<Start><Transcription>`).
   class CallTranscription
     include RawAttributes
+
     ATTRIBUTES = %w[
       sid account_sid call_sid name status api_version uri
       date_created date_updated
@@ -32,6 +33,7 @@ module VoiceML
   # and the account-wide `GET /Transcriptions`.
   class Transcription
     include RawAttributes
+
     ATTRIBUTES = %w[
       sid account_sid status recording_sid duration transcription_text type
       price price_unit api_version uri date_created date_updated

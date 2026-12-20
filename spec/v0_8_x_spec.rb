@@ -3,19 +3,19 @@
 require 'spec_helper'
 
 RSpec.describe 'VoiceML v0.8.x — SIP Trunking + Routes V2' do
-  let(:account_sid) { 'AC' + ('f' * 32) }
+  let(:account_sid) { "AC#{'f' * 32}" }
   let(:api_key)     { 'secret-key-1234' }
   let(:client)      { VoiceML::Client.new(account_sid: account_sid, api_key: api_key, base_url: base_url) }
   let(:base_url)    { 'https://voiceml.example.test' }
 
-  let(:domain_sid)  { 'SD' + ('1' * 32) }
-  let(:cl_sid)      { 'CL' + ('2' * 32) }
-  let(:cr_sid)      { 'CR' + ('3' * 32) }
-  let(:acl_sid)     { 'AL' + ('4' * 32) }
-  let(:ip_sid)      { 'IP' + ('5' * 32) }
-  let(:mapping_sid) { 'CL' + ('9' * 32) }
+  let(:domain_sid)  { "SD#{'1' * 32}" }
+  let(:cl_sid)      { "CL#{'2' * 32}" }
+  let(:cr_sid)      { "CR#{'3' * 32}" }
+  let(:acl_sid)     { "AL#{'4' * 32}" }
+  let(:ip_sid)      { "IP#{'5' * 32}" }
+  let(:mapping_sid) { "CL#{'9' * 32}" }
   let(:domain_name) { 'ingress.example.com' }
-  let(:qq_sid)      { 'QQ' + ('0' * 32) }
+  let(:qq_sid)      { "QQ#{'0' * 32}" }
 
   def sip_path(*parts)
     "/2010-04-01/Accounts/#{account_sid}/SIP/#{parts.join('/')}.json"
@@ -56,8 +56,8 @@ RSpec.describe 'VoiceML v0.8.x — SIP Trunking + Routes V2' do
   end
 
   describe 'VoiceML::VERSION' do
-    it 'reports 0.9.7' do
-      expect(VoiceML::VERSION).to eq('0.9.7')
+    it 'reports 0.9.8' do
+      expect(VoiceML::VERSION).to eq('0.9.8')
     end
   end
 
@@ -76,10 +76,10 @@ RSpec.describe 'VoiceML v0.8.x — SIP Trunking + Routes V2' do
     it 'create POSTs DomainName + voice fields' do
       stub_request(:post, "#{base_url}#{sip_path('Domains')}")
         .with(body: hash_including('DomainName' => domain_name, 'VoiceUrl' => 'https://hooks/voice',
-                                    'SipRegistration' => 'false'))
+                                   'SipRegistration' => 'false'))
         .to_return(status: 200, body: domain_body, headers: { 'Content-Type' => 'application/json' })
       d = client.sip.domains.create(domain_name: domain_name, voice_url: 'https://hooks/voice',
-                                     sip_registration: false)
+                                    sip_registration: false)
       expect(d.sid).to eq(domain_sid)
     end
 
@@ -123,7 +123,8 @@ RSpec.describe 'VoiceML v0.8.x — SIP Trunking + Routes V2' do
       stub_request(:delete, "#{base_url}#{sip_path('CredentialLists', cl_sid, 'Credentials', cr_sid)}")
         .to_return(status: 204)
 
-      expect(client.sip.credential_lists.create_credential(cl_sid, username: 'alice', password: 'hunter2').username).to eq('alice')
+      expect(client.sip.credential_lists.create_credential(cl_sid, username: 'alice',
+                                                                   password: 'hunter2').username).to eq('alice')
       expect(client.sip.credential_lists.fetch_credential(cl_sid, cr_sid).sid).to eq(cr_sid)
       client.sip.credential_lists.update_credential(cl_sid, cr_sid, password: 'newpwd')
       expect(client.sip.credential_lists.delete_credential(cl_sid, cr_sid)).to be_nil
@@ -135,10 +136,11 @@ RSpec.describe 'VoiceML v0.8.x — SIP Trunking + Routes V2' do
       base = sip_path('IpAccessControlLists', acl_sid, 'IpAddresses')
       stub_request(:post, "#{base_url}#{base}")
         .with(body: hash_including('FriendlyName' => 'carrier-edge-1', 'IpAddress' => '203.0.113.10',
-                                    'CidrPrefixLength' => '32'))
+                                   'CidrPrefixLength' => '32'))
         .to_return(status: 200, body: ip_body, headers: { 'Content-Type' => 'application/json' })
-      ip = client.sip.ip_access_control_lists.create_ip_address(acl_sid,
-              friendly_name: 'carrier-edge-1', ip_address: '203.0.113.10', cidr_prefix_length: 32)
+      ip = client.sip.ip_access_control_lists.create_ip_address(
+        acl_sid, friendly_name: 'carrier-edge-1', ip_address: '203.0.113.10', cidr_prefix_length: 32
+      )
       expect(ip.sid).to eq(ip_sid)
     end
   end
@@ -153,7 +155,8 @@ RSpec.describe 'VoiceML v0.8.x — SIP Trunking + Routes V2' do
     end
 
     it 'auth/registrations/credential_list_mappings POSTs to /Auth/Registrations/' do
-      stub_request(:post, "#{base_url}#{sip_path('Domains', domain_sid, 'Auth', 'Registrations', 'CredentialListMappings')}")
+      mappings = sip_path('Domains', domain_sid, 'Auth', 'Registrations', 'CredentialListMappings')
+      stub_request(:post, "#{base_url}#{mappings}")
         .with(body: hash_including('CredentialListSid' => cl_sid))
         .to_return(status: 200, body: mapping_body, headers: { 'Content-Type' => 'application/json' })
       m = client.sip.domains.create_auth_registrations_credential_list_mapping(domain_sid, credential_list_sid: cl_sid)

@@ -2,10 +2,10 @@
 
 The official Ruby client for the [VoiceML REST API](https://voicetel.com/docs/api/v0.9/voiceml/) — Twilio-compatible outbound voice and answering-machine-detection from VoiceTel, with idiomatic snake_case kwargs, structured errors, and a Twilio-compatible wire format.
 
-![Version](https://img.shields.io/badge/version-0.9.5-blue)
-![Ruby](https://img.shields.io/badge/ruby-3.1%2B-red)
+![Version](https://img.shields.io/badge/version-0.9.8-blue)
+![Ruby](https://img.shields.io/badge/ruby-3.3%2B-red)
 ![License](https://img.shields.io/badge/license-MIT-green)
-![Tests](https://img.shields.io/badge/tests-227%20examples-brightgreen)
+![Tests](https://img.shields.io/badge/tests-532%20examples-brightgreen)
 ![Gem](https://img.shields.io/badge/gem-voiceml-blue)
 
 ## 📚 Table of Contents
@@ -19,6 +19,7 @@ The official Ruby client for the [VoiceML REST API](https://voicetel.com/docs/ap
 - [Pagination](#-pagination)
 - [Migration from twilio-ruby](#-migration-from-twilio-ruby)
 - [Rate Limits](#-rate-limits)
+- [Idempotency keys](#-idempotency-keys)
 - [Development](#-development)
 - [API Documentation](#-api-documentation)
 - [Contributors](#-contributors)
@@ -34,13 +35,14 @@ The official Ruby client for the [VoiceML REST API](https://voicetel.com/docs/ap
 
 ### 🔁 Production-Grade Transport
 - **Automatic retry** with exponential backoff on 429 / 5xx and transport errors — honors `Retry-After` headers.
+- **Optional `Idempotency-Key`** on the POSTs that accept it — see [Idempotency keys](#-idempotency-keys).
 - **Configurable timeouts** per client.
 - **HTTP Basic auth** with `AccountSid:ApiKey` — exactly what the Twilio Ruby SDK uses, so existing credentials work unchanged. Accepts the `auth_token:` keyword as an alias for migration-compatible drop-in.
 - **Structured exception hierarchy** — `RateLimitError`, `AuthenticationError`, `NotFoundError`, etc. all subclasses of `VoiceML::ApiError` you can rescue broadly or narrowly.
 
 ### 📞 Complete API Coverage
 - **Calls** — originate, fetch, terminate, update + per-call recordings, streams, siprec, transcriptions, notifications, events, and the `/Calls/{sid}/Payments` lifecycle (Pay TwiML companion).
-- **Conferences** — list, fetch, end conferences, plus participants (mute / hold / kick) and conference-scoped recordings.
+- **Conferences** — list, fetch, update (announce, end), plus participants (create with recording and answering-machine detection; mute / hold / announce / kick) and conference-scoped recordings.
 - **Queues** — create, list, update, delete, peek, dequeue (front or specific member).
 - **Applications** — CRUD on stored TwiML + callback bundles.
 - **Recordings** — account-wide list, metadata fetch, audio fetch (follows S3 redirect), delete.
@@ -59,7 +61,7 @@ The official Ruby client for the [VoiceML REST API](https://voicetel.com/docs/ap
 VoiceML mirrors Twilio's product-per-subdomain model. The whole `conversations_v1` group is routed to `conversations.voicetel.com` and `messaging_v1` to `messaging.voicetel.com`, while everything else stays on the default `voiceml.voicetel.com`. These hosts are derived automatically from `base_url`; a non-`voicetel.com` base (e.g. a self-hosted instance) keeps every product on that single host. Override per product with `messaging_base_url:` / `conversations_base_url:` on the client constructor.
 
 ### 🧪 Tested
-- **227 examples** with mocked HTTP layer (`webmock`) covering every resource and pagination edge cases — spec drift gets caught at parse time.
+- **532 examples** with mocked HTTP layer (`webmock`) covering every resource and pagination edge cases — spec drift gets caught at parse time.
 - Integration smoke spec gated by env vars — safe for CI.
 
 ### 📦 Clean Distribution
@@ -76,10 +78,10 @@ gem install voiceml
 Or in your `Gemfile`:
 
 ```ruby
-gem 'voiceml', '~> 0.7'
+gem 'voiceml', '~> 0.9.8'
 ```
 
-Requires Ruby 3.1 or later.
+Requires Ruby 3.3 or later.
 
 ## 🏁 Quickstart
 
@@ -237,6 +239,26 @@ client = VoiceML::Client.new(
 )
 ```
 
+## 🔑 Idempotency keys
+
+Every `/2010-04-01` POST that declares the optional `Idempotency-Key` header
+carries it inside `with_idempotency_key`:
+
+```ruby
+require 'securerandom'
+
+call = client.with_idempotency_key(SecureRandom.uuid) do |c|
+  c.calls.create(to: '+14155550100', from: '+14155550101', url: 'https://example.com/handler')
+end
+```
+
+After a completed request returns a 2xx, 3xx or 4xx, the server can replay that
+response for up to 24 hours to a request with the same key and identical body.
+Reusing a key with a different body raises `VoiceML::ConflictError` (409, code
+20040). Use one key per logical operation. The key is local to the calling
+thread and to the client, and it does not change the retry policy: POSTs are
+still not retried on 5xx.
+
 ## 🛠️ Development
 
 ```bash
@@ -249,6 +271,12 @@ bundle exec rspec
 
 # Run a single file
 bundle exec rspec spec/pagination_spec.rb
+
+# Lint (CI enforces zero offenses)
+bundle exec rubocop
+
+# Zero Ruby warnings
+RUBYOPT=-w bundle exec rspec
 
 # Build the gem
 gem build voiceml.gemspec

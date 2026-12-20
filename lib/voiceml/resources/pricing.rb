@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require_relative "base"
+require_relative 'base'
 
 require_relative '../models/pricing'
 
@@ -44,15 +44,18 @@ module VoiceML
   class PricingCountriesResource
     include V1Pages
     include FieldMapping
+
     def initialize(transport, base_path, model)
       @transport = transport
       @base      = base_path
       @model     = model
     end
 
-    def list(page_size: nil)
+    def list(page_size: nil, page: nil, page_token: nil)
       params = {}
       params['PageSize'] = page_size unless page_size.nil?
+      params['Page'] = page unless page.nil?
+      params['PageToken'] = page_token unless page_token.nil?
       PricingCountriesList.new(@transport.request(:get, @base, params: params))
     end
 
@@ -65,6 +68,7 @@ module VoiceML
   class PricingV1VoiceNumbersResource
     include V1Pages
     include FieldMapping
+
     def initialize(transport)
       @transport = transport
     end
@@ -80,6 +84,7 @@ module VoiceML
   class PricingV2VoiceNumbersResource
     include V1Pages
     include FieldMapping
+
     def initialize(transport)
       @transport = transport
     end
@@ -98,6 +103,7 @@ module VoiceML
   class PricingV2TrunkingNumbersResource
     include V1Pages
     include FieldMapping
+
     def initialize(transport)
       @transport = transport
     end
