@@ -29,7 +29,8 @@ module VoiceML
       'AwsAccessKeyId'      => :aws_access_key_id,
       'AwsSecretAccessKey'  => :aws_secret_access_key,
       'AwsKmsKeyId'         => :aws_kms_key_id,
-      'AllowCidr'           => :allow_cidr
+      'AllowCidr'           => :allow_cidr,
+      'RetentionBackupEnabled' => :retention_backup_enabled
     }.freeze
 
     # Fetch the account record. Omit `sid` to read the authenticated account.
@@ -41,7 +42,10 @@ module VoiceML
       )
     end
 
-    # Update the account record. A concurrent modification surfaces as
+    # Update the account record. `retention_backup_enabled:` (VoiceML
+    # extension) uploads each call, message, recording and payment record to
+    # the account's S3 bucket before retention deletes it; it takes effect only
+    # once the `aws_*` fields are complete. A concurrent modification surfaces as
     # `VoiceML::ConflictError` (HTTP 409 / code 20409 — optimistic locking).
     #
     # @return [VoiceML::Account]

@@ -143,6 +143,28 @@ module VoiceML
       @transport.base_url
     end
 
+    # Send an optional `Idempotency-Key` header on the POSTs made inside the
+    # block. Every `/2010-04-01` POST that declares the header carries it; other
+    # requests are unchanged. After a completed request returns a 2xx, 3xx or
+    # 4xx, the server can replay that response for up to 24 hours to a request
+    # with the same key and identical body; the same key with a different body
+    # answers 409 (code 20040, {VoiceML::ConflictError}). Use one key per
+    # logical operation. The header does not make POSTs retryable: the retry
+    # policy is unchanged.
+    #
+    # @example
+    #   client.with_idempotency_key(SecureRandom.uuid) do |c|
+    #     c.calls.create(to: '+14155550100', from: '+14155550101', url: 'https://example.com/h')
+    #   end
+    # @param key [String] non-empty, single line.
+    # @yieldparam client [VoiceML::Client] this client.
+    # @return the block's value.
+    def with_idempotency_key(key)
+      raise ArgumentError, 'with_idempotency_key requires a block' unless block_given?
+
+      @transport.with_idempotency_key(key) { yield self }
+    end
+
     # Close SDK-managed idle connections. The client remains usable.
     def close
       @transport.close

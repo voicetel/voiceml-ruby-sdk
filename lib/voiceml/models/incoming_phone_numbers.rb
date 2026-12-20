@@ -22,7 +22,7 @@ module VoiceML
       status_callback status_callback_method
       trunk_sid address_sid address_requirements identity_sid bundle_sid
       emergency_status emergency_address_sid emergency_address_status
-      status date_created date_updated
+      status date_created date_updated subresource_uris
     ].freeze
 
     attr_reader(*ATTRIBUTES.map(&:to_sym))

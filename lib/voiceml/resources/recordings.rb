@@ -75,10 +75,14 @@ module VoiceML
     # - `302 Found` — archived to S3; the SDK follows the presigned URL.
     # - `410 Gone` — local file gone AND no S3 key. Raises `VoiceML::GoneError`.
     #
+    # @param requested_channels [Integer, nil] `RequestedChannels`: `1` downmixes
+    #   a dual-channel recording to mono; `2` keeps both channels.
     # @return [VoiceML::RecordingAudio]
-    def get_audio(recording_sid)
+    def get_audio(recording_sid, requested_channels: nil)
+      params = {}
+      params['RequestedChannels'] = requested_channels unless requested_channels.nil?
       status, content, headers = @transport.fetch_bytes(
-        "#{path('Recordings', recording_sid, suffix: '')}.wav"
+        "#{path('Recordings', recording_sid, suffix: '')}.wav", params: params
       )
       content_type = headers['content-type']
       content_type = content_type.first if content_type.is_a?(Array)

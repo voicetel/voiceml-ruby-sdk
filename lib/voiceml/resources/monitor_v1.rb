@@ -19,7 +19,9 @@ module VoiceML
       'LogLevel'  => :log_level,
       'StartDate' => :start_date,
       'EndDate'   => :end_date,
-      'PageSize'  => :page_size
+      'PageSize'  => :page_size,
+      'Page'      => :page,
+      'PageToken' => :page_token
     }.freeze
 
     def initialize(transport)
@@ -29,7 +31,8 @@ module VoiceML
     # Return one page of alerts, narrowed by severity (`log_level:` `"error"`
     # or `"warning"`) and generation window (`start_date:` / `end_date:`,
     # `YYYY-MM-DD` or a full ISO-8601 timestamp). `page_size:` limits this
-    # collection (default 50, capped at 1000 server-side).
+    # collection (default 50, capped at 1000 server-side); `page:` and
+    # `page_token:` address a later page.
     #
     # @return [VoiceML::MonitorAlertList]
     def list(**kwargs)

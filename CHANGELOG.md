@@ -1,5 +1,49 @@
 # Changelog
 
+## [0.9.8] - 2026-12-20
+
+Built against the canonical OpenAPI 0.9.8 contract (346 operations).
+
+### Added
+- `conferences.update(conference_sid, status:, announce_url:, announce_method:)`
+  with every field optional; `end_conference` now delegates to it and passes
+  `announce_url:` / `announce_method:` through.
+- Conferences `update_participant`: `hold_url`, `hold_method`,
+  `announce_url`, `announce_method`, `beep_on_exit`, `end_conference_on_exit`.
+- Conferences `create_participant`: `beep`, `wait_url`, `wait_method`,
+  `max_participants`, `record`, `recording_channels`, `recording_track`,
+  `recording_status_callback`, `recording_status_callback_method`, `trim`,
+  `conference_record`, `conference_trim`,
+  `conference_recording_status_callback`,
+  `conference_recording_status_callback_method`,
+  `conference_recording_status_callback_event`, `machine_detection`,
+  `machine_detection_timeout`, `machine_detection_speech_threshold`,
+  `machine_detection_speech_end_threshold`,
+  `machine_detection_silence_timeout`, `amd_status_callback`,
+  `amd_status_callback_method`.
+- `page:` and `page_token:` on the Monitor Alerts, Voice v1 (IpRecords,
+  SourceIpMappings, ByocTrunks, ConnectionPolicies and their Targets),
+  Conversations v1 and Pricing v1/v2 country lists.
+- `requested_channels:` on `recordings.get_audio` (`RequestedChannels`).
+- `retention_backup_enabled:` on `accounts.update` (VoiceML extension).
+- `advanced_opt_out:` on Messaging Service create/update and the shared
+  `/v1/Services` create (VoiceML extension).
+- `voice_caller_id_lookup:` on IncomingPhoneNumbers create and update.
+- `Application#public_application_connect_enabled` and
+  `IncomingPhoneNumber#subresource_uris` readers.
+- `Client#with_idempotency_key(key) { |client| ... }`: sends the optional
+  `Idempotency-Key` header on every `/2010-04-01` POST that declares it.
+
+### Changed
+- IncomingPhoneNumbers `create_local` / `create_mobile` / `create_toll_free`
+  accept the full create body (SMS, fallback, application, status callback
+  and caller-ID lookup fields), not only `PhoneNumber`, `VoiceUrl` and
+  `VoiceMethod`.
+- `PricingPhoneNumberCountry#phone_number_prices` is `nil` when the API
+  answers `null` (an ISO country with no pricing data), instead of `[]`.
+- Requires Ruby 3.3 or later: the test toolchain's Addressable 2.10 prints a
+  deprecation notice on Ruby 3.1 and 3.2, both past end of life.
+
 ## [0.9.5] - 2026-10-21
 
 ### Added

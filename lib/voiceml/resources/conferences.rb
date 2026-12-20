@@ -7,9 +7,21 @@ require_relative '../models/recordings'
 module VoiceML
   # Operations on `/Conferences` and their participants/recordings.
   class ConferencesResource < BaseResource
+    UPDATE_FIELDS = {
+      'Status'         => :status,
+      'AnnounceUrl'    => :announce_url,
+      'AnnounceMethod' => :announce_method
+    }.freeze
+
     UPDATE_PARTICIPANT_FIELDS = {
       'Muted' => :muted,
       'Hold'  => :hold,
+      'HoldUrl' => :hold_url,
+      'HoldMethod' => :hold_method,
+      'AnnounceUrl' => :announce_url,
+      'AnnounceMethod' => :announce_method,
+      'BeepOnExit' => :beep_on_exit,
+      'EndConferenceOnExit' => :end_conference_on_exit,
       'Coaching' => :coaching,
       'CallSidToCoach' => :call_sid_to_coach
     }.freeze
@@ -45,7 +57,29 @@ module VoiceML
       'StatusCallbackEvent'             => :status_callback_event,
       'ConferenceStatusCallback'        => :conference_status_callback,
       'ConferenceStatusCallbackMethod'  => :conference_status_callback_method,
-      'ConferenceStatusCallbackEvent'   => :conference_status_callback_event
+      'ConferenceStatusCallbackEvent'   => :conference_status_callback_event,
+      'Beep'                            => :beep,
+      'WaitUrl'                         => :wait_url,
+      'WaitMethod'                      => :wait_method,
+      'MaxParticipants'                 => :max_participants,
+      'Record'                          => :record,
+      'RecordingChannels'               => :recording_channels,
+      'RecordingTrack'                  => :recording_track,
+      'RecordingStatusCallback'         => :recording_status_callback,
+      'RecordingStatusCallbackMethod'   => :recording_status_callback_method,
+      'Trim'                            => :trim,
+      'ConferenceRecord'                => :conference_record,
+      'ConferenceTrim'                  => :conference_trim,
+      'ConferenceRecordingStatusCallback' => :conference_recording_status_callback,
+      'ConferenceRecordingStatusCallbackMethod' => :conference_recording_status_callback_method,
+      'ConferenceRecordingStatusCallbackEvent' => :conference_recording_status_callback_event,
+      'MachineDetection'                => :machine_detection,
+      'MachineDetectionTimeout'         => :machine_detection_timeout,
+      'MachineDetectionSpeechThreshold' => :machine_detection_speech_threshold,
+      'MachineDetectionSpeechEndThreshold' => :machine_detection_speech_end_threshold,
+      'MachineDetectionSilenceTimeout'  => :machine_detection_silence_timeout,
+      'AmdStatusCallback'               => :amd_status_callback,
+      'AmdStatusCallbackMethod'         => :amd_status_callback_method
     }.freeze
 
     UPDATE_RECORDING_FIELDS = {
@@ -104,12 +138,21 @@ module VoiceML
       Conference.from_hash(@transport.request(:get, path('Conferences', conference_sid)))
     end
 
-    # End a live conference. v1 supports only `status: "completed"`.
+    # Update a conference: `status: "completed"` ends it; `announce_url:`
+    # (with `announce_method:`) plays audio or runs TwiML to every participant.
+    # Every field is optional.
     # @return [VoiceML::Conference]
-    def end_conference(conference_sid, status: 'completed')
+    def update(conference_sid, **kwargs)
       data = @transport.request(:post, path('Conferences', conference_sid),
-                                form: { 'Status' => status })
+                                form: form_params(UPDATE_FIELDS, kwargs))
       Conference.from_hash(data)
+    end
+
+    # End a live conference: {#update} with `status: "completed"` (the only
+    # status the API accepts). Other {#update} kwargs pass through.
+    # @return [VoiceML::Conference]
+    def end_conference(conference_sid, status: 'completed', **kwargs)
+      update(conference_sid, **kwargs, status: status)
     end
 
     # --- Participants ---
@@ -129,7 +172,11 @@ module VoiceML
       )
     end
 
-    # Mute/unmute or hold/unhold a participant. At least one of `muted:` / `hold:` must be set.
+    # Update a participant: mute (`muted:`), hold with optional hold music
+    # (`hold:`, `hold_url:`, `hold_method:`), play an announcement
+    # (`announce_url:`, `announce_method:`), coaching (`coaching:`,
+    # `call_sid_to_coach:`) and exit behaviour (`beep_on_exit:`,
+    # `end_conference_on_exit:`).
     # @return [VoiceML::Participant]
     def update_participant(conference_sid, call_sid, **kwargs)
       data = @transport.request(
@@ -149,7 +196,12 @@ module VoiceML
 
     # Dial a leg into a conference. `status_callback*:` kwargs fire on participant-leg
     # state changes; `conference_status_callback*:` fire on conference-level state
-    # changes (e.g. `conference-status-callback-event: start,end`).
+    # changes (e.g. `conference-status-callback-event: start,end`). The
+    # participant can be recorded (`record:`, `recording_*:`, `trim:`), the
+    # conference it creates configured (`beep:`, `wait_url:`, `max_participants:`,
+    # `conference_record:`, `conference_trim:`, `conference_recording_*:`), and
+    # its answerer classified asynchronously (`machine_detection*:`,
+    # `amd_status_callback*:`).
     # @return [VoiceML::Participant]
     def create_participant(conference_sid, from:, to:, **kwargs)
       kwargs = kwargs.merge(from: from, to: to)
