@@ -62,7 +62,7 @@ module VoiceML
   # Delivery-quality feedback echoed back on a Message
   # (`POST /Messages/{Sid}/Feedback.json`). VoiceML records the outcome on
   # the response only; there is no separate downstream analytics surface.
-  # Any submitted `Outcome` other than `confirmed` echoes as `unconfirmed`.
+  # `Outcome` is required and must be `confirmed` or `unconfirmed`.
   class MessageFeedback
     include RawAttributes
 

@@ -120,9 +120,9 @@ module VoiceML
     end
 
     # Submit delivery feedback for a Message
-    # (`POST /Messages/{Sid}/Feedback.json`). `outcome:` is `"confirmed"` or
-    # `"unconfirmed"`; any other value echoes back as `unconfirmed` and the
-    # feedback is not persisted.
+    # (`POST /Messages/{Sid}/Feedback.json`). `outcome:` is required and must be
+    # `"confirmed"` or `"unconfirmed"`; feedback is not persisted. A missing or
+    # invalid outcome is rejected by the API (400/70002 or 400/20001).
     #
     # @return [VoiceML::MessageFeedback]
     def create_feedback(sid, outcome:)

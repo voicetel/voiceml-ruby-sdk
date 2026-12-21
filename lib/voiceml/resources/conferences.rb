@@ -43,6 +43,7 @@ module VoiceML
     CREATE_PARTICIPANT_FIELDS = {
       'From' => :from,
       'To' => :to,
+      'Byoc' => :byoc,
       'Label' => :label,
       'Muted' => :muted,
       'StartConferenceOnEnter' => :start_conference_on_enter,

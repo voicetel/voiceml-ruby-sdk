@@ -157,7 +157,7 @@ RSpec.describe 'VoiceML final-spec surface — Monitor Alerts, feedback, key rot
       stub = stub_request(:post, feedback_url)
              .with(body: 'Outcome=confirmed')
              .with(basic_auth: [account_sid, api_key])
-             .to_return(status: 201,
+             .to_return(status: 200,
                         body: { account_sid: account_sid, message_sid: message_sid,
                                 outcome: 'confirmed',
                                 date_created: 'Mon, 17 Oct 2026 12:00:00 +0000',
