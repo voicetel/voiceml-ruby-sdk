@@ -3,13 +3,14 @@
 require_relative 'base'
 
 require_relative '../models/voice_v1'
+require_relative '../models/exports'
 
 module VoiceML
   # `client.voice_v1` — Twilio Voice v1 (voice.twilio.com/v1) surface.
   # Sits outside the /2010-04-01/Accounts/... namespace; account resolved from Basic auth.
   class VoiceV1Resource
     attr_reader :ip_records, :source_ip_mappings, :byoc_trunks,
-                :connection_policies, :dialing_permissions
+                :connection_policies, :dialing_permissions, :archived_calls, :export_days
 
     def initialize(transport)
       @ip_records          = VoiceV1IpRecordsResource.new(transport)
@@ -17,6 +18,61 @@ module VoiceML
       @byoc_trunks         = VoiceV1ByocTrunksResource.new(transport)
       @connection_policies = VoiceV1ConnectionPoliciesResource.new(transport)
       @dialing_permissions = VoiceV1DialingPermissionsResource.new(transport)
+      @archived_calls      = VoiceV1ArchivedCallsResource.new(transport)
+      @export_days         = VoiceV1ExportDaysResource.new(transport)
+    end
+  end
+
+  # /v1/Archives/{Date}/Calls/{Sid} — archived calls in Bulk Export.
+  class VoiceV1ArchivedCallsResource
+    include FieldMapping
+
+    def initialize(transport)
+      @transport = transport
+    end
+
+    # Delete one archived call record without deleting the live Voice API call.
+    # Unknown calls and repeated deletion are idempotent 204 responses.
+    #
+    # @return [nil]
+    def delete(date, sid)
+      @transport.request(:delete, segment_path('/v1/Archives', date, 'Calls', sid))
+      nil
+    end
+  end
+
+  # /v1/Exports/Calls/Days and /v1/Exports/Calls/Days/{Day} — Calls Day
+  # JSON-lines files in Bulk Export.
+  class VoiceV1ExportDaysResource
+    include V1Pages
+    include FieldMapping
+
+    def initialize(transport)
+      @transport = transport
+    end
+
+    # @return [VoiceML::VoiceV1ExportDayList]
+    def list
+      VoiceV1ExportDayList.new(@transport.request(:get, '/v1/Exports/Calls/Days'))
+    end
+
+    # Fetch a Calls Day file, following the presigned redirect without sending
+    # credentials to another origin.
+    #
+    # @return [VoiceML::ExportDownload]
+    def fetch(day)
+      status, content, headers = @transport.fetch_bytes(
+        segment_path('/v1/Exports', 'Calls', 'Days', day)
+      )
+      content_type = headers['content-type']
+      content_type = content_type.first if content_type.is_a?(Array)
+      x_amz_id = headers['x-amz-id-2']
+      ExportDownload.new(
+        date: day,
+        content: content,
+        content_type: content_type || 'application/octet-stream',
+        via_redirect: status == 200 && !x_amz_id.nil?
+      )
     end
   end
 

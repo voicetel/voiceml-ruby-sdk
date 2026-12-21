@@ -184,6 +184,41 @@ module VoiceML
     end
   end
 
+  # VoiceV1ExportDay — one Calls Day object in Bulk Export.
+  class VoiceV1ExportDay
+    include RawAttributes
+
+    ATTRIBUTES = %w[
+      create_date day friendly_name redirect_to resource_type size
+    ].freeze
+    attr_reader(*ATTRIBUTES.map(&:to_sym))
+
+    def initialize(attrs = {})
+      @raw_attributes = attrs
+      ATTRIBUTES.each { |f| instance_variable_set("@#{f}", attrs.key?(f) ? attrs[f] : attrs[f.to_sym]) }
+    end
+
+    def self.from_hash(hash)
+      hash.nil? ? nil : new(hash)
+    end
+  end
+
+  # One page of Calls Day export resources, with its `meta` paging fields.
+  class VoiceV1ExportDayList
+    include RawAttributes
+    include V1Pageable
+
+    attr_reader :days
+
+    def initialize(hash = {})
+      @raw_attributes = hash
+      assign_meta_fields(hash)
+      @days = (hash['days'] || []).map { |h| VoiceV1ExportDay.from_hash(h) }
+    end
+
+    def self.from_hash(hash) = new(hash || {})
+  end
+
   # VoiceV1DialingPermissionsSettings — `/v1/Settings`.
   class VoiceV1DialingPermissionsSettings
     include RawAttributes
