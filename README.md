@@ -2,10 +2,10 @@
 
 The official Ruby client for the [VoiceML REST API](https://voicetel.com/docs/api/v0.9/voiceml/) — Twilio-compatible outbound voice and answering-machine-detection from VoiceTel, with idiomatic snake_case kwargs, structured errors, and a Twilio-compatible wire format.
 
-![Version](https://img.shields.io/badge/version-0.9.11-blue)
+![Version](https://img.shields.io/badge/version-0.9.12-blue)
 ![Ruby](https://img.shields.io/badge/ruby-3.3%2B-red)
 ![License](https://img.shields.io/badge/license-MIT-green)
-![Tests](https://img.shields.io/badge/tests-539%20examples-brightgreen)
+![Tests](https://img.shields.io/badge/tests-544%20examples-brightgreen)
 ![Gem](https://img.shields.io/badge/gem-voiceml-blue)
 
 ## 📚 Table of Contents
@@ -61,7 +61,7 @@ The official Ruby client for the [VoiceML REST API](https://voicetel.com/docs/ap
 VoiceML mirrors Twilio's product-per-subdomain model. The whole `conversations_v1` group is routed to `conversations.voicetel.com` and `messaging_v1` to `messaging.voicetel.com`, while everything else stays on the default `voiceml.voicetel.com`. These hosts are derived automatically from `base_url`; a non-`voicetel.com` base (e.g. a self-hosted instance) keeps every product on that single host. Override per product with `messaging_base_url:` / `conversations_base_url:` on the client constructor.
 
 ### 🧪 Tested
-- **Verified source snapshot:** at [`v0.9.11`](https://github.com/voicetel/voiceml-ruby-sdk/tree/v0.9.11), **539 examples** pass with mocked HTTP (`webmock`), including **346/346 contract operations** against the vendored OpenAPI 0.9.11 document and **229/229 offline fixtures** (224 successful responses plus 5 error responses). The five error fixtures are not complete error coverage, and these offline results do not establish live runtime parity.
+- **Verified source snapshot:** at [`v0.9.12`](https://github.com/voicetel/voiceml-ruby-sdk/tree/v0.9.12), **544 examples** pass with mocked HTTP (`webmock`), including **349/349 contract operations** against the vendored OpenAPI 0.9.12 document and **229/229 offline fixtures** (224 successful responses plus 5 error responses). The five error fixtures are not complete error coverage, and these offline results do not establish live runtime parity.
 - Integration smoke spec gated by env vars — safe for CI.
 
 ### 📦 Clean Distribution
@@ -78,7 +78,7 @@ gem install voiceml
 Or in your `Gemfile`:
 
 ```ruby
-gem 'voiceml', '~> 0.9.11'
+gem 'voiceml', '~> 0.9.12'
 ```
 
 Requires Ruby 3.3 or later.
@@ -134,6 +134,8 @@ client.diagnostics.health  # uses your AccountSid + key on every call
 | `client.incoming_phone_numbers` | list, fetch, update | |
 | `client.notifications` | fetch, list | |
 | `client.monitor_alerts` | list, fetch | Monitor v1 Alerts (`/v1` `meta` envelope); severity + date-window filters |
+| `client.voice_v1.archived_calls` | delete | `DELETE /v1/Archives/{Date}/Calls/{Sid}`; Bulk Export only, not the live call |
+| `client.voice_v1.export_days` | list, fetch | Calls Day JSON-lines exports; fetch follows the presigned download redirect |
 | `client.accounts` | fetch, update, fetch_balance, rotate_key | rotate_key returns the new API key on `AccountWithKey#api_key` |
 | `client.messaging_v1.services` | create, list, fetch, update, delete | Messaging Service (`MG...`); routed at `messaging.voicetel.com` |
 | `client.pricing.v1` / `.v2` | countries.list / fetch, numbers.fetch | Voice, Messaging, PhoneNumbers, Trunking (read-only, default host) |
