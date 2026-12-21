@@ -1,5 +1,5 @@
 # frozen_string_literal: true
 
 module VoiceML
-  VERSION = '0.9.9'
+  VERSION = '0.9.11'
 end

@@ -67,7 +67,8 @@ module VoiceML
       'FallbackMethod' => :fallback_method,
       'StatusCallback' => :status_callback,
       'StatusCallbackMethod' => :status_callback_method,
-      'StatusCallbackEvent' => :status_callback_event
+      'StatusCallbackEvent' => :status_callback_event,
+      'TimeLimit' => :time_limit
     }.freeze
 
     LIST_FIELDS = {
