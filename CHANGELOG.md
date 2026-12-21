@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.9.12] - 2026-12-21
+
+Built against the canonical OpenAPI 0.9.12 contract (349 operations), including
+Archived Calls deletion and Calls Day exports.
+
+### Added
+- `client.voice_v1.archived_calls.delete(date, sid)` for
+  `DELETE /v1/Archives/{Date}/Calls/{Sid}`. Deletes only the archived Bulk
+  Export record; the live Voice API call remains untouched. Unknown calls and
+  repeated deletion are idempotent 204 responses, and the SDK returns `nil`.
+
 ## [0.9.11] - 2026-12-21
 
 Built against the canonical OpenAPI 0.9.11 contract (346 operations), including
