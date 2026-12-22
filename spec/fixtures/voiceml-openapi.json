@@ -9393,6 +9393,32 @@
         ],
         "type": "object"
       },
+      "SipProvisionCode": {
+        "description": "Single-use device provisioning activation code minted for one SIP\nCredential. VoiceML extension.\n",
+        "properties": {
+          "code": {
+            "example": "AB12-CD34",
+            "pattern": "^[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$",
+            "type": "string"
+          },
+          "expires_at": {
+            "example": "2027-01-21T10:00:00Z",
+            "format": "date-time",
+            "type": "string"
+          },
+          "sid": {
+            "example": "PG0123456789abcdef0123456789abcdef",
+            "pattern": "^PG[0-9a-f]{32}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sid",
+          "code",
+          "expires_at"
+        ],
+        "type": "object"
+      },
       "SipRegistration": {
         "properties": {
           "active_call": {
@@ -10926,7 +10952,7 @@
   "info": {
     "contact": {
       "name": "VoiceTel",
-      "url": "__VOICEML_BASE_URL__"
+      "url": "https://voiceml.voicetel.com"
     },
     "description": "VoiceML exposes a Twilio-compatible REST + TwiML surface covering\nvoice (inbound + outbound calls, conferences, queues), SMS via the\nMessages resource, mid-call recording / SIPREC / real-time\ntranscription / `<Pay>` subresources, and the `IncomingPhoneNumbers`\n+ `Applications` configuration surfaces. Existing Twilio SDKs\n(`twilio-node`, `twilio-python`, `twilio-go`, ...) integrate with\nminimal migration effort. Authentication, error codes, and\npagination follow Twilio's documented conventions where supported.\n\nURL format: Twilio's canonical URL form ends with `.json` (e.g.\n`/Calls/{Sid}.json`). VoiceML accepts BOTH the `.json`-suffixed and\nthe unsuffixed form — the server strips a trailing `.json`/`.xml`/`.wav`\nsuffix before routing (see `WrapWithFormatSuffix`). The spec documents the\n`.json` form so SDKs generated against this spec produce\nTwilio-compatible URLs out of the box; existing clients that omit `.json`\ncontinue to work unchanged.\n\nAuthentication is per-tenant HTTP Basic:\n  * Username = `:AccountSid` (the URL path parameter, Twilio-format\n    AC + 32 hex chars). Same value the Twilio SDK validates in its\n    constructor — migration-compatible.\n  * Password = the per-account API key.\nThe same key is used to compute `X-Twilio-Signature` on outbound webhooks.\n\nAccount management (create / rotate / disable / delete) is NOT exposed on\nthis public listener — it lives on a private observability listener\ndocumented separately.\n",
     "license": {
@@ -10935,7 +10961,7 @@
     },
     "summary": "Twilio-compatible voice (inbound + outbound), SMS, conferencing, recording, transcription, and payment platform",
     "title": "VoiceML — Twilio-compatible REST API",
-    "version": "0.9.12"
+    "version": "0.9.13"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -18803,6 +18829,88 @@
           }
         },
         "summary": "Update a SIP Credential (rotate Password; Username is immutable)",
+        "tags": [
+          "Api20100401SipCredential"
+        ]
+      }
+    },
+    "/2010-04-01/Accounts/{AccountSid}/SIP/CredentialLists/{CredentialListSid}/Credentials/{Sid}/ProvisionCodes.json": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/AccountSid"
+        },
+        {
+          "$ref": "#/components/parameters/SipParentCredentialListSid"
+        },
+        {
+          "$ref": "#/components/parameters/SipCredentialSid"
+        }
+      ],
+      "post": {
+        "description": "VoiceML extension: mints a single-use activation code that lets a\nSIP device configure itself through `POST /v1/provision`. The code\nis valid for 30 days and can be redeemed by one device. Not part of\nTwilio's API surface.\n",
+        "operationId": "sip_credentials.provision_codes.create",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "properties": {
+                  "Domain": {
+                    "description": "Bare provisioning domain label under vml.voice.tel (for example `acme`), or the full `<label>.vml.voice.tel` name.",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SipProvisionCode"
+                }
+              }
+            },
+            "description": "Provisioning activation code (shown once)."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/IdempotencyConflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Provisioning is not enabled or SIP credentials are not configured."
+          }
+        },
+        "summary": "Mint a device provisioning activation code for a SIP Credential",
         "tags": [
           "Api20100401SipCredential"
         ]
@@ -32657,7 +32765,7 @@
   "servers": [
     {
       "description": "VoiceTel VoiceML compatibility surface",
-      "url": "__VOICEML_BASE_URL__"
+      "url": "https://voiceml.voicetel.com"
     }
   ],
   "tags": [
