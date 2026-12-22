@@ -89,13 +89,18 @@ module VoiceML
       'Configuration.Url' => :configuration_url,
       'Configuration.Method' => :configuration_method,
       'Configuration.FlowSid' => :configuration_flow_sid,
+      'Configuration.Filters' => :configuration_filters,
+      'Configuration.Triggers' => :configuration_triggers,
       'Configuration.ReplayAfter' => :configuration_replay_after
     }.freeze
 
     WEBHOOK_UPDATE_FIELDS = {
       'Configuration.Url' => :configuration_url,
       'Configuration.Method' => :configuration_method,
-      'Configuration.FlowSid' => :configuration_flow_sid
+      'Configuration.FlowSid' => :configuration_flow_sid,
+      'Configuration.Filters' => :configuration_filters,
+      'Configuration.Triggers' => :configuration_triggers,
+      'Configuration.ReplayAfter' => :configuration_replay_after
     }.freeze
 
     def initialize(transport)
@@ -155,6 +160,14 @@ module VoiceML
       ConversationsV1ConversationMessage.from_hash(
         @transport.request(:get,
                            segment_path('/v1/Conversations', conversation_sid, 'Messages', message_sid))
+      )
+    end
+
+    def fetch_message_channel_metadata(conversation_sid, message_sid)
+      ConversationsV1ConversationMessageChannelMetadata.from_hash(
+        @transport.request(:get,
+                           segment_path('/v1/Conversations', conversation_sid, 'Messages', message_sid,
+                                        'ChannelMetadata'))
       )
     end
 
@@ -726,7 +739,7 @@ module VoiceML
       nil
     end
 
-    # Returns a scope object exposing the 48 Phase-4 sub-resource ops under
+    # Returns a scope object exposing the 52 Phase-4 sub-resource ops under
     # `/v1/Services/{chat_service_sid}/...`. The scope binds `chat_service_sid`
     # once so callers don't need to thread it through each call.
     def scope(chat_service_sid)
@@ -736,7 +749,7 @@ module VoiceML
 
   # ============================================================================
   # Phase 4 — /v1/Services/{ChatServiceSid}/... — 15 sub-resource families,
-  # 48 ops. Scoped via `client.conversations_v1.services.scope(IS_sid)`.
+  # 52 ops. Scoped via `client.conversations_v1.services.scope(IS_sid)`.
   # Flat method style matches the rest of conversations_v1.
   # ============================================================================
   class ConversationsV1ServiceScopeResource
@@ -793,13 +806,19 @@ module VoiceML
       'Target' => :target,
       'Configuration.Url' => :configuration_url,
       'Configuration.Method' => :configuration_method,
-      'Configuration.FlowSid' => :configuration_flow_sid
+      'Configuration.FlowSid' => :configuration_flow_sid,
+      'Configuration.Filters' => :configuration_filters,
+      'Configuration.Triggers' => :configuration_triggers,
+      'Configuration.ReplayAfter' => :configuration_replay_after
     }.freeze
 
     WEBHOOK_UPDATE_FIELDS = {
       'Configuration.Url' => :configuration_url,
       'Configuration.Method' => :configuration_method,
-      'Configuration.FlowSid' => :configuration_flow_sid
+      'Configuration.FlowSid' => :configuration_flow_sid,
+      'Configuration.Filters' => :configuration_filters,
+      'Configuration.Triggers' => :configuration_triggers,
+      'Configuration.ReplayAfter' => :configuration_replay_after
     }.freeze
 
     USER_FIELDS = {
@@ -813,6 +832,12 @@ module VoiceML
       'FriendlyName' => :friendly_name,
       'Attributes' => :attributes,
       'RoleSid' => :role_sid
+    }.freeze
+
+    USER_CONVERSATION_UPDATE_FIELDS = {
+      'LastReadMessageIndex' => :last_read_message_index,
+      'LastReadTimestamp' => :last_read_timestamp,
+      'NotificationLevel' => :notification_level
     }.freeze
 
     CONV_WITH_PARTICIPANTS_FIELDS = {
@@ -920,6 +945,13 @@ module VoiceML
       ConversationsV1ServiceConversationMessage.from_hash(
         @transport.request(:get,
                            segment_path(conv_root, conversation_sid, 'Messages', message_sid))
+      )
+    end
+
+    def fetch_message_channel_metadata(conversation_sid, message_sid)
+      ConversationsV1ConversationMessageChannelMetadata.from_hash(
+        @transport.request(:get,
+                           segment_path(conv_root, conversation_sid, 'Messages', message_sid, 'ChannelMetadata'))
       )
     end
 
@@ -1054,7 +1086,7 @@ module VoiceML
       )
     end
 
-    # --- ServiceUserConversation (list only, under Users/{Sid}/Conversations) ---
+    # --- ServiceUserConversation (under Users/{Sid}/Conversations) ---
     def list_user_conversations(user_sid, page_size: nil, page: nil, page_token: nil)
       params = {}
       params['PageSize'] = page_size unless page_size.nil?
@@ -1063,6 +1095,24 @@ module VoiceML
       ConversationsV1ServiceUserConversationList.new(
         @transport.request(:get, "#{svc_root}/Users/#{encode_path_segment(user_sid)}/Conversations", params: params)
       )
+    end
+
+    def fetch_user_conversation(user_sid, conversation_sid)
+      ConversationsV1ServiceUserConversation.from_hash(
+        @transport.request(:get, segment_path("#{svc_root}/Users", user_sid, 'Conversations', conversation_sid))
+      )
+    end
+
+    def update_user_conversation(user_sid, conversation_sid, **kwargs)
+      ConversationsV1ServiceUserConversation.from_hash(
+        @transport.request(:post, segment_path("#{svc_root}/Users", user_sid, 'Conversations', conversation_sid),
+                           form: form_params(USER_CONVERSATION_UPDATE_FIELDS, kwargs))
+      )
+    end
+
+    def delete_user_conversation(user_sid, conversation_sid)
+      @transport.request(:delete, segment_path("#{svc_root}/Users", user_sid, 'Conversations', conversation_sid))
+      nil
     end
 
     # --- ServiceRole (5 CRUD) ---

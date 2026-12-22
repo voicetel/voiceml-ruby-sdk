@@ -83,6 +83,23 @@ module VoiceML
     end
   end
 
+  # Provider-specific channel metadata for a Conversation Message.
+  class ConversationsV1ConversationMessageChannelMetadata
+    include RawAttributes
+
+    ATTRIBUTES = %w[conversation_sid data message_sid type url].freeze
+    attr_reader(*ATTRIBUTES.map(&:to_sym))
+
+    def initialize(attrs = {})
+      @raw_attributes = attrs
+      ATTRIBUTES.each { |f| instance_variable_set("@#{f}", attrs.key?(f) ? attrs[f] : attrs[f.to_sym]) }
+    end
+
+    def self.from_hash(hash)
+      hash.nil? ? nil : new(hash)
+    end
+  end
+
   # ConversationsV1ConversationParticipant — `MB...`.
   class ConversationsV1ConversationParticipant
     include RawAttributes
@@ -351,12 +368,14 @@ module VoiceML
     include RawAttributes
     include V1Pageable
 
-    attr_reader :addresses
+    attr_reader :address_configurations
 
     def initialize(hash = {})
       @raw_attributes = hash
       assign_meta_fields(hash)
-      @addresses = (hash['addresses'] || []).map { |h| ConversationsV1ConfigAddress.from_hash(h) }
+      @address_configurations = (hash['address_configurations'] || []).map do |h|
+        ConversationsV1ConfigAddress.from_hash(h)
+      end
     end
   end
 
