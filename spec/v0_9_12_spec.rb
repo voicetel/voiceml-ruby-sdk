@@ -17,9 +17,9 @@ RSpec.describe 'VoiceML v0.9.12 — canonical 0.9.12 contract' do
 
   describe 'version' do
     it 'reports the current version and vendors the current contract' do
-      expect(VoiceML::VERSION).to eq('0.9.13')
-      expect(fixture.dig('info', 'version')).to eq('0.9.13')
-      expect(Gem::Specification.load(File.expand_path('../voiceml.gemspec', __dir__)).version.to_s).to eq('0.9.13')
+      expect(VoiceML::VERSION).to eq('0.9.16')
+      expect(fixture.dig('info', 'version')).to eq('0.9.16')
+      expect(Gem::Specification.load(File.expand_path('../voiceml.gemspec', __dir__)).version.to_s).to eq('0.9.16')
     end
   end
 
@@ -38,7 +38,7 @@ RSpec.describe 'VoiceML v0.9.12 — canonical 0.9.12 contract' do
       expect(fixture['components']['schemas']).to include('VoiceV1ExportDay', 'VoiceV1ExportDayList')
       group = fixture['x-tagGroups'].find { |entry| entry['name'] == 'Voice v1 — Archived Calls' }
       expect(group['tags']).to eq(%w[VoiceV1ArchivedCall VoiceV1ExportDay])
-      expect(fixture['paths'].length).to eq(198)
+      expect(fixture['paths'].length).to eq(201)
     end
 
     it 'deletes an archived call by date and Call SID and returns nil' do

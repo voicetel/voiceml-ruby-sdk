@@ -28,19 +28,19 @@ RSpec.describe 'VoiceML v0.9.13 — canonical 0.9.13 contract' do
   end
 
   def provision_code_body
-    { sid: pg_sid, code: 'AB12-CD34', expires_at: '2027-01-21T10:00:00Z' }.to_json
+    { sid: pg_sid, code: 'AB23-CDEF', expires_at: '2027-01-21T10:00:00Z' }.to_json
   end
 
   describe 'version and fixture' do
-    it 'reports 0.9.13 and vendors the canonical contract with public base URLs' do
-      expect(VoiceML::VERSION).to eq('0.9.13')
-      expect(fixture.dig('info', 'version')).to eq('0.9.13')
-      expect(Gem::Specification.load(File.expand_path('../voiceml.gemspec', __dir__)).version.to_s).to eq('0.9.13')
+    it 'reports 0.9.16 and vendors the canonical contract with public base URLs' do
+      expect(VoiceML::VERSION).to eq('0.9.16')
+      expect(fixture.dig('info', 'version')).to eq('0.9.16')
+      expect(Gem::Specification.load(File.expand_path('../voiceml.gemspec', __dir__)).version.to_s).to eq('0.9.16')
       expect(fixture.dig('info', 'contact', 'url')).to eq('https://voiceml.voicetel.com')
       expect(fixture.dig('servers', 0, 'url')).to eq('https://voiceml.voicetel.com')
       expect(File.read(fixture_path)).not_to include('__VOICEML_BASE_URL__')
       expect(Digest::SHA256.file(fixture_path).hexdigest)
-        .to eq('79b6c6271105f9f098c0a331694043863eadebcf0de548618be04c15b71aba82')
+        .to eq('83f186d65a77fd566070c725fceb89ac23855bd47ebb48d4918a760928cefd2e')
     end
 
     it 'declares the provisioning operation and SipProvisionCode response schema' do
@@ -49,7 +49,7 @@ RSpec.describe 'VoiceML v0.9.13 — canonical 0.9.13 contract' do
       operation = fixture.dig('paths', path, 'post')
       schema = fixture.dig('components', 'schemas', 'SipProvisionCode')
 
-      expect(fixture['paths'].length).to eq(198)
+      expect(fixture['paths'].length).to eq(201)
       expect(operation['operationId']).to eq('sip_credentials.provision_codes.create')
       expect(operation.dig('requestBody', 'required')).to be(true)
       expect(operation.dig('requestBody', 'content', 'application/x-www-form-urlencoded', 'schema', 'properties'))
@@ -59,7 +59,10 @@ RSpec.describe 'VoiceML v0.9.13 — canonical 0.9.13 contract' do
         .to eq('$ref' => '#/components/schemas/SipProvisionCode')
       expect(schema['required']).to eq(%w[sid code expires_at])
       expect(schema.dig('properties', 'sid', 'pattern')).to eq('^PG[0-9a-f]{32}$')
+      expect(schema.dig('properties', 'code', 'example')).to eq('AB23-CDEF')
       expect(schema.dig('properties', 'code', 'pattern')).to eq('^[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$')
+      expect(schema.dig('properties', 'code', 'minLength')).to eq(9)
+      expect(schema.dig('properties', 'code', 'maxLength')).to eq(9)
       expect(schema.dig('properties', 'expires_at', 'format')).to eq('date-time')
     end
   end
@@ -77,7 +80,7 @@ RSpec.describe 'VoiceML v0.9.13 — canonical 0.9.13 contract' do
       expect(request).to have_been_requested.once
       expect(code).to be_a(VoiceML::SipProvisionCode)
       expect(code.sid).to eq(pg_sid)
-      expect(code.code).to eq('AB12-CD34')
+      expect(code.code).to eq('AB23-CDEF')
       expect(code.expires_at).to eq('2027-01-21T10:00:00Z')
     end
 
@@ -93,7 +96,7 @@ RSpec.describe 'VoiceML v0.9.13 — canonical 0.9.13 contract' do
         cl_sid, cr_sid, domain: 'acme.vml.voice.tel'
       )
 
-      expect(code.code).to eq('AB12-CD34')
+      expect(code.code).to eq('AB23-CDEF')
       expect(request).to have_been_requested.once
     end
 
