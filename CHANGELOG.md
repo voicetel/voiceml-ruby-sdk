@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.9.13] - 2026-12-22
+
+Built against the canonical OpenAPI 0.9.13 contract (198 paths, 350 operations;
+SHA-256 `ea1344b9994190cd4c3047341c7a217283b16978b6412d8f56030abd24395612`).
+
+### Added
+- `client.sip.credential_lists.create_provision_code(credential_list_sid, credential_sid, domain:)`
+  for `POST /2010-04-01/Accounts/{AccountSid}/SIP/CredentialLists/{CredentialListSid}/Credentials/{Sid}/ProvisionCodes.json`.
+  This VoiceML extension mints a single-use, 30-day device provisioning code.
+  `domain:` is required and accepts either a bare label or a full
+  `<label>.vml.voice.tel` name. The 201 response decodes as `SipProvisionCode`
+  with `sid`, `code` and RFC 3339 `expires_at` readers. Use
+  `client.with_idempotency_key(key)` to send the optional `Idempotency-Key`.
+
 ## [0.9.12] - 2026-12-21
 
 Built against the canonical OpenAPI 0.9.12 contract (349 operations), including

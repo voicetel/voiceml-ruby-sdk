@@ -125,6 +125,23 @@ module VoiceML
     def self.from_hash(hash) = new(hash || {})
   end
 
+  # SipProvisionCode — a single-use activation code returned once for one SIP Credential.
+  class SipProvisionCode
+    include RawAttributes
+
+    ATTRIBUTES = %w[sid code expires_at].freeze
+    attr_reader(*ATTRIBUTES.map(&:to_sym))
+
+    def initialize(attrs = {})
+      @raw_attributes = attrs
+      ATTRIBUTES.each { |f| instance_variable_set("@#{f}", attrs.key?(f) ? attrs[f] : attrs[f.to_sym]) }
+    end
+
+    def self.from_hash(hash)
+      hash.nil? ? nil : new(hash)
+    end
+  end
+
   # SipIpAccessControlList — `AL...`.
   class SipIpAccessControlList
     include RawAttributes
