@@ -1,5 +1,48 @@
 # Changelog
 
+## [0.9.16] - 2026-12-22
+
+Built against the canonical OpenAPI 0.9.16 contract (201 paths, 355 operations;
+SHA-256 `7c12f4e936b6905174dfcddd998a8d61d9882e025eb0220715269d88f8e8eff1`).
+Idempotency-key coverage remains 55 operations.
+
+### Added
+- Account- and service-scoped Conversation webhook `create_webhook` and
+  `update_webhook` accept `configuration_filters:`, `configuration_triggers:`
+  and `configuration_replay_after:`. Arrays use repeated dotted form keys.
+
+### Breaking changes
+- `ConversationsV1ConfigAddressList#addresses` is renamed to
+  `#address_configurations`, decoded from the required `address_configurations`
+  response array.
+
+### Changed
+- Account and service Conversation Message Receipt `status` readers accept
+  `nil`, matching the response contract.
+- The SIP provisioning-code example is now the valid nine-character
+  `AB23-CDEF`; tests assert its pattern and exact minimum/maximum length.
+
+## [0.9.15] - 2026-12-22
+
+Built against the canonical OpenAPI 0.9.15 contract (201 paths, 355 operations).
+
+### Added
+- `client.conversations_v1.services.scope(service_sid)` adds
+  `fetch_user_conversation`, `update_user_conversation` and
+  `delete_user_conversation` for service-scoped User Conversations. Updates
+  accept optional `last_read_message_index:`, `last_read_timestamp:` and
+  `notification_level:` (`default` or `muted`) form fields.
+
+## [0.9.14] - 2026-12-22
+
+Built against the canonical OpenAPI 0.9.14 contract (200 paths, 352 operations).
+
+### Added
+- Account Conversations and service scopes add
+  `fetch_message_channel_metadata(conversation_sid, message_sid)`, returning
+  `ConversationsV1ConversationMessageChannelMetadata` with nullable channel
+  type, data and resource identifiers.
+
 ## [0.9.13] - 2026-12-22
 
 Built against the canonical OpenAPI 0.9.13 contract (198 paths, 350 operations;
