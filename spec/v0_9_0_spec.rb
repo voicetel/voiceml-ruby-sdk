@@ -40,7 +40,7 @@ RSpec.describe 'VoiceML v0.9.0 — Voice v1, Conversations v1, Routes V2 PhoneNu
 
   describe 'VoiceML::VERSION' do
     it 'reports the current version' do
-      expect(VoiceML::VERSION).to eq('0.9.13')
+      expect(VoiceML::VERSION).to eq('0.9.16')
     end
   end
 
@@ -489,13 +489,13 @@ RSpec.describe 'VoiceML v0.9.0 — Voice v1, Conversations v1, Routes V2 PhoneNu
       expect(a.sid).to eq(ig_sid)
     end
 
-    it 'list_addresses returns addresses array' do
-      payload = { addresses: [JSON.parse(addr_body)],
+    it 'list_addresses returns the address_configurations array' do
+      payload = { address_configurations: [JSON.parse(addr_body)],
                   meta: meta(url: "#{base_url}/v1/Configuration/Addresses") }.to_json
       stub_request(:get, "#{base_url}/v1/Configuration/Addresses")
         .to_return(status: 200, body: payload, headers: { 'Content-Type' => 'application/json' })
       page = client.conversations_v1.configuration.list_addresses
-      expect(page.addresses.first.sid).to eq(ig_sid)
+      expect(page.address_configurations.first.sid).to eq(ig_sid)
     end
   end
 
