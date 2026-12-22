@@ -27,7 +27,7 @@ RSpec.describe 'VoiceML v0.9.2 — per-product hosts, Messaging Service, Pricing
   # ===========================================================================
   describe 'version' do
     it 'reports the current version' do
-      expect(VoiceML::VERSION).to eq('0.9.12')
+      expect(VoiceML::VERSION).to eq('0.9.13')
     end
   end
 
