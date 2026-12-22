@@ -261,6 +261,13 @@ module VoiceML
 
       nil
     end
+
+    # Mint a single-use, 30-day device provisioning activation code. `domain`
+    # accepts a bare vml.voice.tel label or the full <label>.vml.voice.tel name.
+    def create_provision_code(credential_list_sid, credential_sid, domain:)
+      url = path('SIP', 'CredentialLists', credential_list_sid, 'Credentials', credential_sid, 'ProvisionCodes')
+      SipProvisionCode.from_hash(@transport.request(:post, url, form: { 'Domain' => domain }))
+    end
   end
 
   # /SIP/IpAccessControlLists + /IpAddresses sub-resource.
