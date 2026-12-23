@@ -447,9 +447,9 @@ RSpec.describe 'VoiceML v0.9.0 Phase 4 — service-scoped Conversations v1' do
       payload = { bindings: [JSON.parse(body)],
                   meta: meta(url: "#{base_url}/v1/Services/#{is_sid}/Bindings") }.to_json
       stub_request(:get, "#{base_url}/v1/Services/#{is_sid}/Bindings")
-        .with(query: hash_including('BindingType' => 'apn', 'Identity' => 'alice'))
+        .with(query: 'BindingType=apn&BindingType=gcm&Identity=alice&Identity=bob')
         .to_return(status: 200, body: payload, headers: { 'Content-Type' => 'application/json' })
-      page = scope.list_bindings(binding_type: 'apn', identity: 'alice')
+      page = scope.list_bindings(binding_type: %w[apn gcm], identity: %w[alice bob])
       expect(page.bindings.first.sid).to eq(bs_sid)
       expect(page.bindings.first.binding_type).to eq('apn')
     end
