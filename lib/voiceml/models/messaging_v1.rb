@@ -21,7 +21,7 @@ module VoiceML
       inbound_request_url inbound_method fallback_url fallback_method status_callback
       sticky_sender mms_converter smart_encoding scan_message_content
       fallback_to_long_code area_code_geomatch synchronous_validation validity_period
-      url usecase use_inbound_webhook_on_number advanced_opt_out
+      url usecase use_inbound_webhook_on_number advanced_opt_out links us_app_to_person_registered
     ].freeze
     attr_reader(*ATTRIBUTES.map(&:to_sym))
 

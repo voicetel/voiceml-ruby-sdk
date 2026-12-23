@@ -3,7 +3,7 @@
 require 'spec_helper'
 require 'digest'
 
-RSpec.describe 'VoiceML v0.9.17 Conversation updates' do
+RSpec.describe 'VoiceML v0.9.18 Conversation updates' do
   let(:account_sid) { "AC#{'f' * 32}" }
   let(:client) { VoiceML::Client.new(account_sid: account_sid, api_key: 'test-key', base_url: base_url) }
   let(:base_url) { 'https://voiceml.example.test' }
@@ -45,7 +45,7 @@ RSpec.describe 'VoiceML v0.9.17 Conversation updates' do
     expect(pairs).to include(['Configuration.ReplayAfter', '41'])
   end
 
-  it 'vendors 0.9.17 with 201 paths, 355 operations and 55 idempotency operations' do
+  it 'vendors 0.9.18 with 201 paths, 355 operations and 55 idempotency operations' do
     idempotent = fixture['paths'].values.sum do |item|
       item.count do |verb, operation|
         next false unless %w[get post put patch delete head].include?(verb)
@@ -56,13 +56,13 @@ RSpec.describe 'VoiceML v0.9.17 Conversation updates' do
         end
       end
     end
-    expect(VoiceML::VERSION).to eq('0.9.17')
-    expect(fixture.dig('info', 'version')).to eq('0.9.17')
+    expect(VoiceML::VERSION).to eq('0.9.18')
+    expect(fixture.dig('info', 'version')).to eq('0.9.18')
     expect(fixture['paths'].length).to eq(201)
     expect(operation_entries.length).to eq(355)
     expect(idempotent).to eq(55)
     expect(Digest::SHA256.file(File.join(__dir__, 'fixtures/voiceml-openapi.json')).hexdigest)
-      .to eq('0b93c84d395cba41e618700a8c7a356e349e991fac1acfde9f6118ab7c80ab89')
+      .to eq('ef341c7028efe37568ae24e171aec9a6c1df06e9ef29768dad10357c26084eb1')
   end
 
   it 'fetches account-scoped message channel metadata into its typed model' do
