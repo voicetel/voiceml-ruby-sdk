@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- Update the development lockfile to `hashdiff` 2.0.1, `json` 3.3.2, and
+  `rexml` 3.5.2.
+- Add Ruby 4.0 to the test matrix while retaining Ruby 3.3 and 3.4.
+
 ## [0.9.18] - 2026-12-23
 
 This release includes the canonical 0.9.18 API changes.
