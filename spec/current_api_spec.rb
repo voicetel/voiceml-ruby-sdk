@@ -304,7 +304,7 @@ RSpec.describe 'current OpenAPI operations and fields' do
     end
 
     it 'declares a nullable open category and open list filters in the current contract' do
-      expect(openapi.dig('info', 'version')).to eq('0.9.18')
+      expect(openapi.dig('info', 'version')).to eq('0.9.19')
       category = openapi.dig('components', 'schemas', 'UsageRecord', 'properties', 'category')
       expect(category['type']).to eq(%w[string null])
       expect(category).not_to have_key('enum')
