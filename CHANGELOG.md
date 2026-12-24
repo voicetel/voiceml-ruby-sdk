@@ -8,6 +8,25 @@
   `rexml` 3.5.2.
 - Add Ruby 4.0 to the test matrix while retaining Ruby 3.3 and 3.4.
 
+## [0.9.20] - 2026-12-24
+
+Built against canonical OpenAPI 0.9.20 (202 paths, 356 operations).
+
+### Added
+
+- `client.sip.credential_lists.delete_provision_code(credential_list_sid, credential_sid, provision_code_sid)`
+  revokes a device provisioning activation code with
+  `DELETE /2010-04-01/Accounts/{AccountSid}/SIP/CredentialLists/{CredentialListSid}/Credentials/{Sid}/ProvisionCodes/{ProvisionCodeSid}.json`.
+  The request has no body, a 204 response returns `nil`, and an unknown,
+  foreign, mismatched, or already-revoked code uses the canonical 404 error.
+
+### Changed
+
+- Synchronized the vendored public OpenAPI fixture with canonical 0.9.20
+  (canonical snapshot SHA-256 `7f67ea08224056f2c0c42935ed27a88c308690185a56cbe253c75d6408599dda`;
+  vendored fixture SHA-256 `d1db8af1c775f0d4820dc42275024baf17533f60e616cb04aa92a5752fbf0260`),
+  covering 202 paths and 356 operations.
+
 ## [0.9.19] - 2026-12-23
 
 This release includes the canonical 0.9.19 API changes.
