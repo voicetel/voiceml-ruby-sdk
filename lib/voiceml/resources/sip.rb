@@ -268,6 +268,16 @@ module VoiceML
       url = path('SIP', 'CredentialLists', credential_list_sid, 'Credentials', credential_sid, 'ProvisionCodes')
       SipProvisionCode.from_hash(@transport.request(:post, url, form: { 'Domain' => domain }))
     end
+
+    # Revoke a device provisioning activation code. Revocation does not rotate
+    # the SIP password or disconnect a device that already redeemed the code.
+    # @return [nil]
+    def delete_provision_code(credential_list_sid, credential_sid, provision_code_sid)
+      url = path('SIP', 'CredentialLists', credential_list_sid, 'Credentials', credential_sid,
+                 'ProvisionCodes', provision_code_sid)
+      @transport.request(:delete, url)
+      nil
+    end
   end
 
   # /SIP/IpAccessControlLists + /IpAddresses sub-resource.

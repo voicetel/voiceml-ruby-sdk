@@ -2,10 +2,10 @@
 
 The official Ruby client for the [VoiceML REST API](https://voicetel.com/docs/api/v0.9/voiceml/) — Twilio-compatible outbound voice and answering-machine-detection from VoiceTel, with idiomatic snake_case kwargs, structured errors, and a Twilio-compatible wire format.
 
-![Version](https://img.shields.io/badge/version-0.9.19-blue)
+![Version](https://img.shields.io/badge/version-0.9.20-blue)
 ![Ruby](https://img.shields.io/badge/ruby-3.3%2B-red)
 ![License](https://img.shields.io/badge/license-MIT-green)
-![Tests](https://img.shields.io/badge/tests-329%20examples-brightgreen)
+![Tests](https://img.shields.io/badge/tests-332%20examples-brightgreen)
 ![Gem](https://img.shields.io/badge/gem-voiceml-blue)
 
 ## 📚 Table of Contents
@@ -51,7 +51,7 @@ The official Ruby client for the [VoiceML REST API](https://voicetel.com/docs/ap
 - **Notifications** — fetch, list.
 - **Monitor Alerts** — `client.monitor_alerts` list (severity + date-window filters) and fetch over the `/v1` `meta` envelope.
 - **Accounts** — `client.accounts.fetch` / `update` / `fetch_balance` / `rotate_key` (key rotation returns the new key on `AccountWithKey#api_key`).
-- **SIP** — SIP Trunking: Domains (CRUD), CredentialLists + Credentials (CRUD) and provisioning codes, IpAccessControlLists + IpAddresses (CRUD), Domain↔ACL/CredentialList mappings (historical, Auth/Calls, Auth/Registrations namespaces).
+- **SIP** — SIP Trunking: Domains (CRUD), CredentialLists + Credentials (CRUD) and provisioning codes (mint/revoke), IpAccessControlLists + IpAddresses (CRUD), Domain↔ACL/CredentialList mappings (historical, Auth/Calls, Auth/Registrations namespaces).
 - **Routes V2** — Twilio Inbound Processing Region API: `client.routes_v2.sip_domains.fetch(name)` / `update(name, voice_region:, friendly_name:)`.
 - **Messaging Service** — `client.messaging_v1.services` CRUD (`MG...` services), routed automatically at the `messaging.voicetel.com` product host.
 - **Pricing** — read-only `client.pricing.v1` / `client.pricing.v2` for Voice, Messaging, PhoneNumbers, and Trunking country + number lookups.
@@ -61,7 +61,7 @@ The official Ruby client for the [VoiceML REST API](https://voicetel.com/docs/ap
 VoiceML mirrors Twilio's product-per-subdomain model. The whole `conversations_v1` group is routed to `conversations.voicetel.com` and `messaging_v1` to `messaging.voicetel.com`, while everything else stays on the default `voiceml.voicetel.com`. These hosts are derived automatically from `base_url`; a non-`voicetel.com` base (e.g. a self-hosted instance) keeps every product on that single host. Override per product with `messaging_base_url:` / `conversations_base_url:` on the client constructor.
 
 ### 🧪 Tested
-- **Verified source snapshot:** at [`v0.9.19`](https://github.com/voicetel/voiceml-ruby-sdk/tree/v0.9.19), **329 examples** complete with **0 failures** and one expected pending example when the optional external corpus is absent. Mocked HTTP (`webmock`) coverage includes **355/355 contract operations** against the vendored OpenAPI 0.9.19 document. The optional offline conformance corpus contains **229 fixtures** (224 successful responses plus 5 error responses). The five error fixtures are not complete error coverage, and these offline results do not establish live API behavior.
+- **Verified source snapshot:** at [`v0.9.20`](https://github.com/voicetel/voiceml-ruby-sdk/tree/v0.9.20), **332 examples** complete with **0 failures** and one expected pending example when the optional external corpus is absent. Mocked HTTP (`webmock`) coverage includes **356/356 contract operations** against the vendored OpenAPI 0.9.20 document. The optional offline conformance corpus contains **229 fixtures** (224 successful responses plus 5 error responses). The five error fixtures are not complete error coverage, and these offline results do not establish live API behavior.
 - Integration smoke spec gated by env vars — safe for CI.
 
 ### 📦 Clean Distribution
@@ -78,7 +78,7 @@ gem install voiceml
 Or in your `Gemfile`:
 
 ```ruby
-gem 'voiceml', '~> 0.9.19'
+gem 'voiceml', '~> 0.9.20'
 ```
 
 Requires Ruby 3.3 or later.
