@@ -25,9 +25,9 @@ RSpec.describe 'VoiceML v0.9.11 — canonical 0.9.11 contract' do
 
   describe 'version' do
     it 'reports the current version and vendors the current contract' do
-      expect(VoiceML::VERSION).to eq('0.9.20')
-      expect(fixture.dig('info', 'version')).to eq('0.9.20')
-      expect(Gem::Specification.load(File.expand_path('../voiceml.gemspec', __dir__)).version.to_s).to eq('0.9.20')
+      expect(VoiceML::VERSION).to eq('0.9.21')
+      expect(fixture.dig('info', 'version')).to eq('0.9.21')
+      expect(Gem::Specification.load(File.expand_path('../voiceml.gemspec', __dir__)).version.to_s).to eq('0.9.21')
     end
   end
 

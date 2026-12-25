@@ -14,6 +14,7 @@ require_relative 'resources/messages'
 require_relative 'resources/sip'
 require_relative 'resources/routes_v2'
 require_relative 'resources/voice_v1'
+require_relative 'resources/voice_v2_recording_configurations'
 require_relative 'resources/conversations_v1'
 require_relative 'resources/assistants_v1'
 require_relative 'resources/messaging_v1'
@@ -54,33 +55,35 @@ module VoiceML
                 :incoming_phone_numbers, :notifications, :diagnostics, :messages,
                 :sip, :routes_v2, :voice_v1, :conversations_v1, :assistants_v1,
                 :messaging_v1, :pricing, :accounts, :outgoing_caller_ids, :exports,
-                :usage_records, :transcriptions, :monitor_alerts, :keys
+                :usage_records, :transcriptions, :monitor_alerts, :keys,
+                :voice_v2_recording_configurations
 
     # One resource object per API group, in reader order.
     RESOURCES = {
-      calls:                  CallsResource,
-      conferences:            ConferencesResource,
-      queues:                 QueuesResource,
-      applications:           ApplicationsResource,
-      recordings:             RecordingsResource,
+      calls: CallsResource,
+      conferences: ConferencesResource,
+      queues: QueuesResource,
+      applications: ApplicationsResource,
+      recordings: RecordingsResource,
       incoming_phone_numbers: IncomingPhoneNumbersResource,
-      notifications:          NotificationsResource,
-      diagnostics:            DiagnosticsResource,
-      messages:               MessagesResource,
-      sip:                    SipResource,
-      routes_v2:              RoutesV2Resource,
-      voice_v1:               VoiceV1Resource,
-      conversations_v1:       ConversationsV1Resource,
-      assistants_v1:          AssistantsV1Resource,
-      messaging_v1:           MessagingV1Resource,
-      pricing:                PricingResource,
-      accounts:               AccountsResource,
-      outgoing_caller_ids:    OutgoingCallerIdsResource,
-      exports:                ExportsResource,
-      usage_records:          UsageRecordsResource,
-      transcriptions:         TranscriptionsResource,
-      monitor_alerts:         MonitorAlertsResource,
-      keys:                   KeysResource
+      notifications: NotificationsResource,
+      diagnostics: DiagnosticsResource,
+      messages: MessagesResource,
+      sip: SipResource,
+      routes_v2: RoutesV2Resource,
+      voice_v1: VoiceV1Resource,
+      conversations_v1: ConversationsV1Resource,
+      assistants_v1: AssistantsV1Resource,
+      messaging_v1: MessagingV1Resource,
+      pricing: PricingResource,
+      accounts: AccountsResource,
+      outgoing_caller_ids: OutgoingCallerIdsResource,
+      exports: ExportsResource,
+      usage_records: UsageRecordsResource,
+      transcriptions: TranscriptionsResource,
+      monitor_alerts: MonitorAlertsResource,
+      keys: KeysResource,
+      voice_v2_recording_configurations: VoiceV2RecordingConfigurationsResource
     }.freeze
     private_constant :RESOURCES
 
