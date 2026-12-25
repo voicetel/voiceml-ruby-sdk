@@ -40,7 +40,7 @@ RSpec.describe 'VoiceML v0.9.0 — Voice v1, Conversations v1, Routes V2 PhoneNu
 
   describe 'VoiceML::VERSION' do
     it 'reports the current version' do
-      expect(VoiceML::VERSION).to eq('0.9.20')
+      expect(VoiceML::VERSION).to eq('0.9.21')
     end
   end
 
