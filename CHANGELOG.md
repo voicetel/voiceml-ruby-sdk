@@ -8,6 +8,25 @@
   `rexml` 3.5.2.
 - Add Ruby 4.0 to the test matrix while retaining Ruby 3.3 and 3.4.
 
+## [0.9.21] - 2026-12-25
+
+Built against canonical OpenAPI 0.9.21 (204 paths, 361 operations).
+
+### Added
+
+- `client.voice_v2_recording_configurations` with `create`, `fetch` (by id or
+  unique name), `list` (`page_size:`/`page_token:`, `content`/`meta` envelope),
+  `update` (full replace) and `delete` for `/v2/Configurations/Recording` and
+  `/v2/Configurations/Recording/{IdOrUniqueName}` on the default host with JSON
+  request bodies, plus typed models for configurations and nested blocks.
+
+### Changed
+
+- Synchronized the vendored public OpenAPI fixture with canonical 0.9.21
+  (canonical snapshot SHA-256 `08a01232fad6d3ee6d64f2e942b57b9b8e1de25ea8f6cac6e9dbee6640c07018`;
+  vendored fixture SHA-256 `dc90b51a09f7e524ef03901327b356a29221bc6bad7427c14e0e2e88228a5c69`),
+  covering 204 paths and 361 operations.
+
 ## [0.9.20] - 2026-12-24
 
 Built against canonical OpenAPI 0.9.20 (202 paths, 356 operations).
