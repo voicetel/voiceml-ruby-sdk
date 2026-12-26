@@ -32,15 +32,15 @@ RSpec.describe 'VoiceML v0.9.13 — canonical 0.9.13 contract' do
   end
 
   describe 'version and fixture' do
-    it 'reports 0.9.21 and vendors the canonical contract with public base URLs' do
-      expect(VoiceML::VERSION).to eq('0.9.21')
-      expect(fixture.dig('info', 'version')).to eq('0.9.21')
-      expect(Gem::Specification.load(File.expand_path('../voiceml.gemspec', __dir__)).version.to_s).to eq('0.9.21')
+    it 'reports 0.9.22 and vendors the canonical contract with public base URLs' do
+      expect(VoiceML::VERSION).to eq('0.9.22')
+      expect(fixture.dig('info', 'version')).to eq('0.9.22')
+      expect(Gem::Specification.load(File.expand_path('../voiceml.gemspec', __dir__)).version.to_s).to eq('0.9.22')
       expect(fixture.dig('info', 'contact', 'url')).to eq('https://voiceml.voicetel.com')
       expect(fixture.dig('servers', 0, 'url')).to eq('https://voiceml.voicetel.com')
       expect(File.read(fixture_path)).not_to include('__VOICEML_BASE_URL__')
       expect(Digest::SHA256.file(fixture_path).hexdigest)
-        .to eq('dc90b51a09f7e524ef03901327b356a29221bc6bad7427c14e0e2e88228a5c69')
+        .to eq('2475aaa684b36d134e0a7fec817b881ef3a1d55ff48561fa0ebdf1d6db12624b')
     end
 
     it 'declares the provisioning operation and SipProvisionCode response schema' do
@@ -49,7 +49,7 @@ RSpec.describe 'VoiceML v0.9.13 — canonical 0.9.13 contract' do
       operation = fixture.dig('paths', path, 'post')
       schema = fixture.dig('components', 'schemas', 'SipProvisionCode')
 
-      expect(fixture['paths'].length).to eq(204)
+      expect(fixture['paths'].length).to eq(205)
       expect(operation['operationId']).to eq('sip_credentials.provision_codes.create')
       expect(operation.dig('requestBody', 'required')).to be(true)
       expect(operation.dig('requestBody', 'content', 'application/x-www-form-urlencoded', 'schema', 'properties'))

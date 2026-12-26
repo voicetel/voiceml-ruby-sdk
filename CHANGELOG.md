@@ -8,6 +8,27 @@
   `rexml` 3.5.2.
 - Add Ruby 4.0 to the test matrix while retaining Ruby 3.3 and 3.4.
 
+## [0.9.22] - 2026-12-26
+
+Built against canonical OpenAPI 0.9.22 (205 paths, 364 operations).
+
+### Added
+
+- `client.sip.domains.fetch_message_waiting(domain_sid, username)`,
+  `update_message_waiting(domain_sid, username, new_messages:, old_messages:)`
+  and `delete_message_waiting(domain_sid, username)`, plus the
+  `SipMessageWaiting` model, for the VoiceML extension
+  `GET`/`POST`/`DELETE /2010-04-01/Accounts/{AccountSid}/SIP/Domains/{DomainSid}/MessageWaiting/{Username}.json`
+  (`sip_message_waiting.*`). POST accepts whole-number counts 0-99999; at
+  least one should be supplied.
+
+### Changed
+
+- Synchronized the vendored public OpenAPI fixture with canonical 0.9.22
+  (canonical snapshot SHA-256 `3c3a1f2c93ff9c1ac8c3fd2fec95cdf1da0bf1ed0627dbb9bba347ac02886266`;
+  vendored fixture SHA-256 `2475aaa684b36d134e0a7fec817b881ef3a1d55ff48561fa0ebdf1d6db12624b`),
+  covering 205 paths and 364 operations.
+
 ## [0.9.21] - 2026-12-25
 
 Built against canonical OpenAPI 0.9.21 (204 paths, 361 operations).

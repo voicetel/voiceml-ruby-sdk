@@ -132,16 +132,16 @@ RSpec.describe 'VoiceML v0.9.21 — Voice v2 Recording Configurations' do
     }
   end
 
-  it 'vendors 0.9.21 with 204 paths, 361 operations and all five Recording Configuration ops' do
-    expect(VoiceML::VERSION).to eq('0.9.21')
-    expect(fixture.dig('info', 'version')).to eq('0.9.21')
-    expect(fixture['paths'].length).to eq(204)
+  it 'vendors 0.9.22 with 205 paths, 364 operations and all five Recording Configuration ops' do
+    expect(VoiceML::VERSION).to eq('0.9.22')
+    expect(fixture.dig('info', 'version')).to eq('0.9.22')
+    expect(fixture['paths'].length).to eq(205)
     ops = fixture['paths'].values.sum do |item|
       item.count { |verb, op| %w[get post put patch delete head].include?(verb) && op.is_a?(Hash) && op['operationId'] }
     end
-    expect(ops).to eq(361)
+    expect(ops).to eq(364)
     expect(Digest::SHA256.file(File.join(__dir__, 'fixtures/voiceml-openapi.json')).hexdigest)
-      .to eq('dc90b51a09f7e524ef03901327b356a29221bc6bad7427c14e0e2e88228a5c69')
+      .to eq('2475aaa684b36d134e0a7fec817b881ef3a1d55ff48561fa0ebdf1d6db12624b')
 
     col = fixture.dig('paths', '/v2/Configurations/Recording')
     item = fixture.dig('paths', '/v2/Configurations/Recording/{IdOrUniqueName}')
