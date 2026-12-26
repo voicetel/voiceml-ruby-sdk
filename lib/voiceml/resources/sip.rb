@@ -81,6 +81,32 @@ module VoiceML
       )
     end
 
+    # Fetch a SIP domain user's voicemail message-waiting counts.
+    # @return [VoiceML::SipMessageWaiting]
+    def fetch_message_waiting(domain_sid, username)
+      SipMessageWaiting.from_hash(
+        @transport.request(:get, path('SIP', 'Domains', domain_sid, 'MessageWaiting', username))
+      )
+    end
+
+    # Report a SIP domain user's voicemail message-waiting counts. Name at
+    # least one count; each is a whole number 0-99999.
+    # @return [VoiceML::SipMessageWaiting]
+    def update_message_waiting(domain_sid, username, new_messages: nil, old_messages: nil)
+      SipMessageWaiting.from_hash(
+        @transport.request(:post, path('SIP', 'Domains', domain_sid, 'MessageWaiting', username),
+                           form: form_params({ 'NewMessages' => :new_messages, 'OldMessages' => :old_messages },
+                                             { new_messages: new_messages, old_messages: old_messages }))
+      )
+    end
+
+    # Forget a SIP domain user's counts and turn the lamp off.
+    # @return [nil]
+    def delete_message_waiting(domain_sid, username)
+      @transport.request(:delete, path('SIP', 'Domains', domain_sid, 'MessageWaiting', username))
+      nil
+    end
+
     # --- Historical CredentialList mappings ---
     def list_credential_list_mappings(domain_sid, **kwargs)
       url = path('SIP', 'Domains', domain_sid, 'CredentialListMappings')

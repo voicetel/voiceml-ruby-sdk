@@ -24,9 +24,10 @@ module VoiceML
     MAX_REDIRECTS = 5
     IDEMPOTENCY_HEADER = 'Idempotency-Key'
     # POSTs under the 2010-04-01 account tree declare the optional
-    # Idempotency-Key header, except the SIP Domain recording update.
+    # Idempotency-Key header, except the SIP Domain recording update and
+    # MessageWaiting count update.
     IDEMPOTENT_POST_PATH = %r{\A/2010-04-01/Accounts/[^/]+(?:/|\.json\z)}
-    NO_IDEMPOTENCY_PATH = %r{/SIP/Domains/[^/]+/Recording\.json\z}
+    NO_IDEMPOTENCY_PATH = %r{/SIP/Domains/[^/]+/(?:Recording|MessageWaiting/[^/]+)\.json\z}
 
     # Carries the phase separately from the exception type: an SSL error or
     # ETIMEDOUT during a response is not proof that a POST was never sent.
