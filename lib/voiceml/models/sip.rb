@@ -289,6 +289,25 @@ module VoiceML
     def self.from_hash(hash) = new(hash || {})
   end
 
+  # Voicemail message-waiting counts for one SIP Domain user (VoiceML extension #833).
+  class SipMessageWaiting
+    include RawAttributes
+
+    ATTRIBUTES = %w[
+      account_sid domain_sid username new_messages old_messages messages_waiting date_updated uri
+    ].freeze
+    attr_reader(*ATTRIBUTES.map(&:to_sym))
+
+    def initialize(attrs = {})
+      @raw_attributes = attrs
+      ATTRIBUTES.each { |f| instance_variable_set("@#{f}", attrs.key?(f) ? attrs[f] : attrs[f.to_sym]) }
+    end
+
+    def self.from_hash(hash)
+      hash.nil? ? nil : new(hash)
+    end
+  end
+
   # Recording defaults for one SIP Domain.
   class SipDomainRecording
     include RawAttributes
