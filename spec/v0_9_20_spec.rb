@@ -31,7 +31,7 @@ RSpec.describe 'VoiceML v0.9.20 — provisioning-code revocation' do
     item = fixture.dig('paths', canonical_path)
     operation = item.fetch('delete')
 
-    expect(fixture['paths'].length).to eq(204)
+    expect(fixture['paths'].length).to eq(205)
     expect(operation['operationId']).to eq('sip_credentials.provision_codes.delete')
     expect(operation).not_to have_key('requestBody')
     expect(operation['responses'].keys).to eq(%w[204 401 404 429 500 503])

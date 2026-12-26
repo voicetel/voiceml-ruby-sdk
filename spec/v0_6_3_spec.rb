@@ -156,7 +156,7 @@ RSpec.describe 'voiceml-ruby v0.6.3' do
 
   describe 'VoiceML::VERSION' do
     it 'reports the current version' do
-      expect(VoiceML::VERSION).to eq('0.9.21')
+      expect(VoiceML::VERSION).to eq('0.9.22')
     end
   end
 end
