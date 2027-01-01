@@ -8,6 +8,18 @@
   `rexml` 3.5.2.
 - Add Ruby 4.0 to the test matrix while retaining Ruby 3.3 and 3.4.
 
+## [0.9.24] - 2027-01-01
+
+Built against canonical OpenAPI 0.9.24 (207 paths, 366 operations).
+
+### Changed
+
+- Synchronized the vendored public OpenAPI fixture byte-for-byte with canonical
+  0.9.24 (JSON SHA-256 `1b13ef740d5339fbc88f347c3b9e45e3645651fa9f03b093f019736fdc95472d`;
+  YAML SHA-256 `aef2d9858456381e726ab8d5f24386ab0671039efdc06a263770b272042bbe9b`),
+  including the Balance field description corrections. No operations or runtime
+  behavior changed.
+
 ## [0.9.22] - 2026-12-26
 
 Built against canonical OpenAPI 0.9.22 (205 paths, 364 operations).

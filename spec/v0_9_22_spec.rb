@@ -90,16 +90,16 @@ RSpec.describe 'VoiceML v0.9.22 — SIP Domain MessageWaiting' do
       }
   end
 
-  it 'vendors 0.9.22 with 205 paths, 364 operations and the MessageWaiting operations' do
-    expect(VoiceML::VERSION).to eq('0.9.22')
-    expect(fixture.dig('info', 'version')).to eq('0.9.22')
-    expect(fixture['paths'].length).to eq(205)
+  it 'vendors 0.9.24 with 207 paths, 366 operations and the MessageWaiting operations' do
+    expect(VoiceML::VERSION).to eq('0.9.24')
+    expect(fixture.dig('info', 'version')).to eq('0.9.24')
+    expect(fixture['paths'].length).to eq(207)
     ops = fixture['paths'].values.sum do |item|
       item.count { |verb, op| %w[get post put patch delete head].include?(verb) && op.is_a?(Hash) && op['operationId'] }
     end
-    expect(ops).to eq(364)
+    expect(ops).to eq(366)
     expect(Digest::SHA256.file(File.join(__dir__, 'fixtures/voiceml-openapi.json')).hexdigest)
-      .to eq('2475aaa684b36d134e0a7fec817b881ef3a1d55ff48561fa0ebdf1d6db12624b')
+      .to eq('1b13ef740d5339fbc88f347c3b9e45e3645651fa9f03b093f019736fdc95472d')
     item = fixture.dig(
       'paths',
       '/2010-04-01/Accounts/{AccountSid}/SIP/Domains/{DomainSid}/MessageWaiting/{Username}.json'

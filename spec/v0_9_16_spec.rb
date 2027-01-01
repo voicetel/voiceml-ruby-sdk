@@ -45,7 +45,7 @@ RSpec.describe 'VoiceML v0.9.20 Conversation updates' do
     expect(pairs).to include(['Configuration.ReplayAfter', '41'])
   end
 
-  it 'vendors 0.9.22 with 205 paths, 364 operations and 55 idempotency operations' do
+  it 'vendors 0.9.24 with 207 paths, 366 operations and 55 idempotency operations' do
     idempotent = fixture['paths'].values.sum do |item|
       item.count do |verb, operation|
         next false unless %w[get post put patch delete head].include?(verb)
@@ -56,13 +56,13 @@ RSpec.describe 'VoiceML v0.9.20 Conversation updates' do
         end
       end
     end
-    expect(VoiceML::VERSION).to eq('0.9.22')
-    expect(fixture.dig('info', 'version')).to eq('0.9.22')
-    expect(fixture['paths'].length).to eq(205)
-    expect(operation_entries.length).to eq(364)
+    expect(VoiceML::VERSION).to eq('0.9.24')
+    expect(fixture.dig('info', 'version')).to eq('0.9.24')
+    expect(fixture['paths'].length).to eq(207)
+    expect(operation_entries.length).to eq(366)
     expect(idempotent).to eq(55)
     expect(Digest::SHA256.file(File.join(__dir__, 'fixtures/voiceml-openapi.json')).hexdigest)
-      .to eq('2475aaa684b36d134e0a7fec817b881ef3a1d55ff48561fa0ebdf1d6db12624b')
+      .to eq('1b13ef740d5339fbc88f347c3b9e45e3645651fa9f03b093f019736fdc95472d')
   end
 
   it 'fetches account-scoped message channel metadata into its typed model' do
