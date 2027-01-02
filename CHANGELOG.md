@@ -8,6 +8,21 @@
   `rexml` 3.5.2.
 - Add Ruby 4.0 to the test matrix while retaining Ruby 3.3 and 3.4.
 
+## [0.9.25] - 2027-01-01
+
+Built against canonical OpenAPI 0.9.25 (207 paths, 366 operations).
+
+### Changed
+
+- Synchronized the normalized vendored public OpenAPI fixture with canonical
+  0.9.25 (canonical JSON SHA-256 `39ff1d105e50da0d04ead719b9fb1c06e90fe6fb63c8c2287df3b3fff280881e`;
+  vendored fixture SHA-256 `8bbf111270a6b96bef207a575af55cb628ae8202ba4e83ef6baa8f373e0970fc`;
+  YAML SHA-256 `891d787202e4bfec363cc5353dc397c304063b9d56ad7afdcfd72d9721fc02b1`).
+  The Conversations service webhook configuration `method` is nullable and its
+  enum is `GET`, `POST`, or `null`; the existing model already preserves `nil`.
+  Diagnostic provider reads and SIP `DomainName` remain source-only. No
+  operations or runtime behavior changed.
+
 ## [0.9.24] - 2027-01-01
 
 Built against canonical OpenAPI 0.9.24 (207 paths, 366 operations).

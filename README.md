@@ -2,10 +2,10 @@
 
 The official Ruby client for the [VoiceML REST API](https://voicetel.com/docs/api/v0.9/voiceml/) — Twilio-compatible outbound voice and answering-machine-detection from VoiceTel, with idiomatic snake_case kwargs, structured errors, and a Twilio-compatible wire format.
 
-![Version](https://img.shields.io/badge/version-0.9.24-blue)
+![Version](https://img.shields.io/badge/version-0.9.25-blue)
 ![Ruby](https://img.shields.io/badge/ruby-3.3%2B-red)
 ![License](https://img.shields.io/badge/license-MIT-green)
-![Tests](https://img.shields.io/badge/tests-344%20examples-brightgreen)
+![Tests](https://img.shields.io/badge/tests-346%20examples-brightgreen)
 ![Gem](https://img.shields.io/badge/gem-voiceml-blue)
 
 ## 📚 Table of Contents
@@ -62,7 +62,7 @@ The official Ruby client for the [VoiceML REST API](https://voicetel.com/docs/ap
 VoiceML mirrors Twilio's product-per-subdomain model. The whole `conversations_v1` group is routed to `conversations.voicetel.com` and `messaging_v1` to `messaging.voicetel.com`, while everything else stays on the default `voiceml.voicetel.com`. These hosts are derived automatically from `base_url`; a non-`voicetel.com` base (e.g. a self-hosted instance) keeps every product on that single host. Override per product with `messaging_base_url:` / `conversations_base_url:` on the client constructor.
 
 ### 🧪 Tested
-- **Verified source snapshot:** at OpenAPI 0.9.24 source snapshot, **344 examples** complete with **0 failures** and one expected pending example when the optional external corpus is absent (**572 examples** with the corpus supplied). Mocked HTTP (`webmock`) coverage includes **364/364 SDK-backed contract operations** against the vendored OpenAPI 0.9.24 document (207 paths and 366 canonical operations; `meetingProvider.fetch` and `rtcTurnProvider.fetch` remain source-only). The optional offline conformance corpus contains **229 fixtures** (224 successful responses plus 5 error responses). The five error fixtures are not complete error coverage, and these offline results do not establish live API behavior.
+- **Verified source snapshot:** at OpenAPI 0.9.25 source snapshot, **346 examples** complete with **0 failures** and one expected pending example when the optional external corpus is absent (**574 examples** with the corpus supplied). Mocked HTTP (`webmock`) coverage includes **364/364 SDK-backed contract operations** against the vendored OpenAPI 0.9.25 document (207 paths and 366 canonical operations; `meetingProvider.fetch` and `rtcTurnProvider.fetch` remain source-only). The optional offline conformance corpus contains **229 fixtures** (224 successful responses plus 5 error responses). The five error fixtures are not complete error coverage, and these offline results do not establish live API behavior.
 - Integration smoke spec gated by env vars — safe for CI.
 
 ### 📦 Clean Distribution
@@ -79,7 +79,7 @@ gem install voiceml
 Or in your `Gemfile`:
 
 ```ruby
-gem 'voiceml', '~> 0.9.24'
+gem 'voiceml', '~> 0.9.25'
 ```
 
 Requires Ruby 3.3 or later.
